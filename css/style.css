@@ -3493,3 +3493,158 @@ html[data-theme="night"] .ps-cheque .ps-title, html[data-theme="night"] .ps-cheq
 .xl-site:hover { background: rgba(22, 22, 20, .06); }
 .xl-led::before { content: "→"; }
 html[data-theme="night"] .xl-site { color: #ecebe5 !important; }
+
+/* dice v3: WebGL die on a studio sweep */
+.rf-stage { height: 340px; perspective: none;
+  background: radial-gradient(120% 90% at 50% 78%, #fdfcf9 0%, #f1eee7 45%, #e4dfd5 100%); }
+html[data-theme="night"] .rf-stage { background: radial-gradient(120% 90% at 50% 78%, #34313a 0%, #24222a 45%, #17161b 100%); }
+.rf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.rf-stage .rf-bubble { top: auto; bottom: calc(100% - var(--hy, 180px) + 44px); }
+.rf-stage .d1 { bottom: calc(100% - var(--hy, 180px) + 4px); }
+.rf-stage .d2 { bottom: calc(100% - var(--hy, 180px) + 14px); }
+.rf-stage .d3 { bottom: calc(100% - var(--hy, 180px) + 27px); }
+.rf-thought.is-flat .rf-bubble { bottom: auto; top: 30%; }
+@media (max-width: 640px) { .rf-stage { height: 320px; } }
+.rf-thought.is-below .rf-bubble { bottom: auto; top: var(--fy); }
+.rf-thought.is-below .rf-dot { display: none; }
+.rf-bubble { max-width: calc(100% - 32px); }
+
+/* =========================================================
+   Profile sheet v3: iOS-style liquid glass
+   Frosted layered glass, inset grouped lists, iOS switches,
+   segmented controls and slider. Pixel glyphs stay as the icons.
+   ========================================================= */
+.mepop.glass {
+  --g-fill: rgba(250, 250, 252, 0.58); --g-card: rgba(255, 255, 255, 0.62); --g-sep: rgba(60, 60, 67, 0.12);
+  --g-label: #1c1c1e; --g-sub: rgba(60, 60, 67, 0.6); --g-tint: #0a84ff; --g-track: rgba(120, 120, 128, 0.16);
+  border-radius: 30px; background: var(--g-fill);
+  -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),            /* top specular edge */
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 30px 60px -20px rgba(20, 24, 40, 0.35), 0 10px 24px -12px rgba(20, 24, 40, 0.18);
+  font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+}
+/* a soft light sweep across the glass, like a lens */
+.mepop.glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
+    radial-gradient(80% 50% at 100% 100%, rgba(170, 200, 255, 0.18), transparent 60%);
+}
+.mepop .me-scroll { position: relative; z-index: 1; padding: 16px 14px 14px; gap: 6px; }
+.mepop .me-card { padding: 4px 4px 12px; }
+.mepop .me-card img { width: 54px; height: 54px; box-shadow: 0 0 0 0.5px rgba(0,0,0,.1), 0 4px 10px -4px rgba(0,0,0,.25); }
+.mepop .me-card b { font-size: 25px; color: var(--g-label); }
+.mepop .me-card span { font-family: var(--f-mono); font-size: 11.5px; color: var(--g-sub); }
+.mepop .me-x { width: 30px; height: 30px; background: rgba(120, 120, 128, 0.16); box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* section headers, iOS-style */
+.mepop .me-h { margin: 14px 16px 2px; font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--g-sub); }
+/* inset grouped cards */
+.mepop .set-group, .mepop .me-group {
+  border-radius: 18px; background: var(--g-card); overflow: hidden;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.mepop .set-row, .mepop .set-row-wide { grid-template-columns: 29px 1fr auto; column-gap: 12px; padding: 11px 14px; min-height: 48px; }
+.mepop .set-row + .set-row { border-top: 0; position: relative; }
+.mepop .set-row + .set-row::before { content: ""; position: absolute; top: 0; left: 55px; right: 0; height: 0.5px; background: var(--g-sep); }
+.mepop .set-ico { width: 29px; height: 29px; padding: 6px; border-radius: 7.5px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--ic) 80%, #fff), var(--ic));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.mepop .set-text b { font-size: 15px; font-weight: 400; letter-spacing: -0.01em; color: var(--g-label); }
+.mepop .set-text span { font-size: 12.5px; color: var(--g-sub); opacity: 1; }
+/* iOS segmented controls (appearance + speed) */
+.mepop .appear, .mepop .seg { padding: 2px; border-radius: 10px; background: var(--g-track); box-shadow: none; }
+.mepop .ap-thumb { top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3); border-radius: 8px; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+.mepop .ap-seg { padding: 7px 4px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--g-label); }
+.mepop .ap-seg.is-on { color: var(--g-label); font-weight: 600; }
+.mepop .seg-btn { padding: 6px 2px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--g-label); transition: background .25s, box-shadow .25s; }
+.mepop .seg-btn.is-on { background: #fff; color: var(--g-label); font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+/* iOS switch */
+.mepop .px-toggle { width: 51px; height: 31px; padding: 2px; border: 0; border-radius: 999px; background: rgba(120, 120, 128, 0.18); box-shadow: none; transition: background .25s ease; }
+.mepop .px-toggle span { width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04); transition: transform .3s cubic-bezier(.3, 1.3, .5, 1); }
+.mepop .px-toggle.is-on { background: #34c759; }
+.mepop .px-toggle.is-on span { transform: translateX(20px); }
+/* iOS slider */
+.mepop .px-range { -webkit-appearance: none; appearance: none; height: 28px; border: 0; outline: 0; padding: 0; box-shadow: none;
+  background: linear-gradient(90deg, var(--g-tint) var(--p), var(--g-track) var(--p)) center / 100% 4px no-repeat; }
+.mepop .px-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border: 0; outline: 0; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+.mepop .px-range::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); }
+/* buttons become tinted capsules */
+.mepop .set-btn { padding: 6px 14px; border: 0; border-radius: 999px; background: rgba(10, 132, 255, 0.12); color: var(--g-tint); box-shadow: none;
+  font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.mepop .set-btn:hover { background: rgba(10, 132, 255, 0.2); }
+.mepop .set-btn:active { transform: scale(.96); }
+.mepop .reset-bar { height: 4px; padding: 0; border: 0; border-radius: 999px; background: var(--g-track); overflow: hidden; }
+.mepop .reset-bar span { background: var(--g-tint); transition: width .5s ease; border-radius: 999px; }
+/* avatar tiles: frosted squares, a tinted ring on the chosen one */
+.mepop .ava { border-radius: 14px; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
+.mepop .ava:hover { transform: none; background: rgba(255, 255, 255, 0.85); }
+.mepop .ava.is-on { background: #fff; box-shadow: 0 0 0 2.5px var(--g-tint), 0 4px 12px -4px rgba(10, 132, 255, 0.45); }
+/* contact: glossy app icons, no pixel shadow */
+.mepop .me-group:has(.me-socials) { padding: 14px 12px; }
+.mepop .me-socials .soc-ico { border-radius: 11px; box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 2px 6px -2px rgba(0, 0, 0, 0.3); }
+.mepop .me-socials .soc:not(.is-soon):hover .soc-ico, .mepop .me-socials .soc:not(.is-soon):focus-visible .soc-ico { transform: translateY(-2px) scale(1.04); box-shadow: inset 0 0.5px 0 rgba(255,255,255,.45), 0 8px 16px -6px rgba(0, 0, 0, 0.35); }
+.mepop .me-socials .soc:not(.is-soon):active .soc-ico { transform: scale(.94); box-shadow: inset 0 0.5px 0 rgba(255,255,255,.45), 0 1px 2px rgba(0,0,0,.2); }
+.mepop .me-socials .soc.is-soon .soc-ico { background: rgba(120, 120, 128, 0.16); box-shadow: none; }
+.mepop .me-os { color: var(--g-sub); margin: 10px 16px 2px; }
+/* night: dark glass */
+html[data-theme="night"] .mepop.glass {
+  --g-fill: rgba(28, 28, 34, 0.62); --g-card: rgba(255, 255, 255, 0.07); --g-sep: rgba(255, 255, 255, 0.1);
+  --g-label: #f2f2f7; --g-sub: rgba(235, 235, 245, 0.6); --g-track: rgba(120, 120, 128, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="night"] .mepop.glass::before { background: radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 55%); }
+html[data-theme="night"] .mepop .set-group, html[data-theme="night"] .mepop .me-group { box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1); background: var(--g-card); }
+html[data-theme="night"] .mepop .ap-thumb, html[data-theme="night"] .mepop .seg-btn.is-on { background: #636366; }
+html[data-theme="night"] .mepop .ap-seg.is-on, html[data-theme="night"] .mepop .seg-btn.is-on { color: #fff; }
+html[data-theme="night"] .mepop .ava { background: rgba(255, 255, 255, 0.06); }
+html[data-theme="night"] .mepop .ava.is-on { background: rgba(255, 255, 255, 0.14); }
+html[data-theme="night"] .mepop .me-x { background: rgba(120, 120, 128, 0.32); }
+
+/* sheet v3.1: smaller, lighter, more refined */
+.mepop.glass { width: 320px; border-radius: 26px; }
+.mepop .me-scroll { padding: 12px 11px 10px; gap: 4px; }
+.mepop .me-card { gap: 10px; padding: 2px 3px 9px; }
+.mepop .me-card img { width: 40px; height: 40px; }
+.mepop .me-card b { font-size: 19px; }
+.mepop .me-card span { font-size: 10px; }
+.mepop .me-x { width: 24px; height: 24px; }
+.mepop .me-x .px-x { transform: scale(0.6); }
+.mepop .me-h { margin: 10px 12px 1px; font-size: 10px; letter-spacing: 0.04em; }
+.mepop .set-group, .mepop .me-group { border-radius: 14px; }
+.mepop .set-row, .mepop .set-row-wide { grid-template-columns: 22px 1fr auto; column-gap: 10px; row-gap: 7px; padding: 7px 11px; min-height: 38px; }
+.mepop .set-row + .set-row::before { left: 43px; }
+.mepop .set-ico { width: 22px; height: 22px; padding: 4.5px; border-radius: 6px; }
+.mepop .set-text b { font-size: 12.5px; }
+.mepop .set-text span { font-size: 10.5px; line-height: 1.3; }
+.mepop .appear, .mepop .seg { border-radius: 8px; }
+.mepop .ap-thumb { border-radius: 6.5px; }
+.mepop .ap-seg { padding: 4px 3px; font-size: 11px; border-radius: 6.5px; gap: 4px; }
+.mepop .ap-ico { font-size: 10px; }
+.mepop .seg-btn { padding: 3px 2px; font-size: 11px; border-radius: 6.5px; }
+.mepop .px-toggle { width: 38px; height: 23px; }
+.mepop .px-toggle span { width: 19px; height: 19px; }
+.mepop .px-toggle.is-on span { transform: translateX(15px); }
+.mepop .px-range { height: 22px; }
+.mepop .px-range::-webkit-slider-thumb { width: 20px; height: 20px; }
+.mepop .px-range::-moz-range-thumb { width: 20px; height: 20px; }
+.mepop .set-btn { padding: 3px 10px; font-size: 11px; }
+.mepop .ava-pick { gap: 5px; }
+.mepop .ava { border-radius: 10px; }
+.mepop .me-group:has(.me-socials) { padding: 10px 10px; }
+.mepop .me-socials { gap: 6px; }
+.mepop .me-socials .soc-ico { width: 32px; height: 32px; padding: 7px; border-radius: 8px; }
+.mepop .me-os { font-size: 9.5px; margin: 8px 12px 0; }
+.mepop .me-os img { width: 12px; height: 12px; }
+@media (max-width: 640px) { .mepop.glass { width: auto; } }
+.mepop .ava-pick { grid-template-columns: repeat(4, 52px); justify-content: start; gap: 6px; }
+.mepop .ava { width: 52px; }
+.mepop.glass .me-x, .mepop.glass .me-x:hover { box-shadow: none; border: 0; outline: 0; background: rgba(120, 120, 128, 0.16); }
+html[data-theme="night"] .mepop.glass .me-x { background: rgba(120, 120, 128, 0.32); }

@@ -45,7 +45,6 @@ export function initXP() {
   const host = document.getElementById("xp-graph");
   if (!host) return;
   host.className = "xl";
-  const next = (i) => LINKS.filter(([a]) => a === i).map(([, b, why]) => ({ b, why }));
   const [now, ...past] = ROLES;
   const counts = KIND.reduce((c, k) => ((c[k] = (c[k] || 0) + 1), c), {});
   const orgHTML = (r) => (r.href ? `<a href="${r.href}" target="_blank" rel="noopener">${esc(r.org)}</a>` : esc(r.org));
@@ -64,7 +63,6 @@ export function initXP() {
     <ol class="xl-list">
       ${past.map((r, n) => {
         const i = n + 1, age = n / (past.length - 1);
-        const led = next(i).map(({ b, why }) => `<button class="xl-led" data-go="${b}">next <b>${esc(ROLES[b].role)}</b> <span>· ${esc(why)}</span></button>`).join("");
         return `
       <li class="xl-row" data-i="${i}" data-k="${KIND[i]}" style="--age:${age.toFixed(2)}">
         <button class="xl-sum" aria-expanded="false">
@@ -77,7 +75,6 @@ export function initXP() {
         <div class="xl-more"><div>
           <p>${esc(r.note)}</p>
           ${r.href ? `<a class="xl-site" href="${r.href}" target="_blank" rel="noopener">${esc(r.site || r.org)} ↗</a>` : ""}
-          ${led}
         </div></div>
       </li>`;
       }).join("")}

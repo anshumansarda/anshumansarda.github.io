@@ -236,7 +236,7 @@ export function initSettings() {
         apply();
         render();
         rb.disabled = false;
-        setTimeout(() => { bar.hidden = true; rmsg.textContent = "Put every setting back the way it was."; }, 1600);
+        setTimeout(() => { bar.hidden = true; rmsg.textContent = "Back to how it was."; }, 1600);
       }, 500);
     };
     go();
