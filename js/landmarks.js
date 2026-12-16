@@ -24,6 +24,12 @@ const ART = {
     "..SSSSS..", "..SnSnS..", "..SnSnS..", "..SSSSS..", "..SnSnS..", "..SnSnS..", "..SSSSS..",
     "..SnSnS..", ".SSSSSSS.", ".SnSnSnS.", "SSSSSSSSS",
   ],
+  chapel: [
+    ".......k.......", ".......w.......", "......www......", "......www......", "......wtw......",
+    ".....wwwww.....", ".....wkwkw.....", ".....wwwww.....", "....wwwwwww....", "....wtwwwtw....",
+    "....wwwwwww....", "..wwwwwwwwwww..", "..rrrrrrrrrrr..", "..rwwrrrrrwwr..", "..rrrrwwwrrrr..",
+    "..rwwrwkwrwwr..", "..rrrrwkwrrrr..", ".rrrrrrrrrrrrr.", "ttttttttttttttt",
+  ],
   kolkata: [
     "......k......", "......y......", ".....www.....", "....wwwww....", "...wwwwwww...", "...wwwwwww...",
     "..ttttttttt..", "..wwwwwwwww..", "w.wkwkwkwkw.w", "w.wwwwwwwww.w", "wwwwwwwwwwwww", "wkwwkwwwkwwkw",
@@ -92,6 +98,7 @@ const SCENE = {
   liberty: ["#8fb8ff", "#cfe0ff", "B", "sun"],
   bigben: ["#9fb4c8", "#d6dde4", "g", "cloud"],
   kolkata: ["#f6b26b", "#fde2b8", "g", "sun"],
+  chapel: ["#8fc4ff", "#d8ecff", "g", "cloud"],
   balloons: ["#ffcf8a", "#ffecc8", "S", ""],
   minaret: ["#f6a964", "#fcd9a8", "s", "sun"],
   pyramids: ["#ffd27a", "#fff0c9", "s", "sun"],

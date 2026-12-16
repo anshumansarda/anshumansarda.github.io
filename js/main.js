@@ -3,6 +3,12 @@ import { initLiquid } from "./liquid.js";
 import { initClock } from "./clock.js";
 import { initZodiac } from "./zodiac.js";
 import { initDJ } from "./dj.js";
+import { initXP, initEdu } from "./xp.js";
+import { initDice } from "./dice.js";
+import { initCodeYard } from "./codeyard.js";
+import { initTicker } from "./ticker.js";
+import { initAgent } from "./agent.js";
+import { initPsst } from "./psst.js";
 import { initSettings, onSettings, speed } from "./settings.js";
 import { initAbout } from "./about.js";
 
@@ -17,6 +23,13 @@ initLiquid();
 initClock();
 initZodiac();
 initDJ();
+initXP();
+initEdu();
+initDice();
+initCodeYard();
+initTicker();
+initAgent();
+initPsst();
 initAbout();
 
 /* ---------------- clock + year ---------------- */
@@ -342,6 +355,7 @@ scrim.addEventListener("click", () => closeWindow());
 /* ---------------- folders of files (about, work) ---------------- */
 const winTitles = new Map();
 function showDoc(el, name) {
+  if (!el || !$(".folder-home", el)) return; // windows without files (map, games) have nothing to show
   const title = $(".win-bar h2", el);
   if (!winTitles.has(el)) winTitles.set(el, title.textContent);
   const home = $(".folder-home", el);
@@ -401,12 +415,6 @@ meBtn.addEventListener("click", (e) => { e.stopPropagation(); if (mePop.hidden) 
 $("#me-x").addEventListener("click", () => { closeMe(); meBtn.focus({ preventScroll: true }); });
 addEventListener("pointerdown", (e) => {
   if (!mePop.hidden && !e.target.closest("#me-wrap")) closeMe();
-});
-$("#me-copy")?.addEventListener("click", async (e) => {
-  const b = e.currentTarget;
-  try { await navigator.clipboard.writeText("anshumansarda17@gmail.com"); b.textContent = "copied ✓"; }
-  catch { b.textContent = "select it ↑"; }
-  setTimeout(() => (b.textContent = "copy"), 1600);
 });
 
 /* ---------------- games ---------------- */

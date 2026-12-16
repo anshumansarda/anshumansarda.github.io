@@ -96,11 +96,11 @@ const ROWS = [
     opts: [["chill", "Chill"], ["normal", "Normal"], ["fast", "Fast"], ["chaos", "Chaos"]],
     desc: { chill: "Everything takes its time.", normal: "As designed.", fast: "Slightly over-caffeinated.", chaos: "You asked for this." } },
   { key: "gravity", icon: "cloud", ic: "#8d8a82", title: "Gravity", type: "toggle",
-    desc: { true: "On. Things stay where you put them.", false: "Off. Things float now." } },
+    desc: { true: "", false: "" } },
   { key: "cursor", icon: "cursor", ic: "#161614", title: "Pixel cursor", type: "toggle", fine: true,
-    desc: { true: "Chunky, like everything else here.", false: "Swap your cursor for a chunkier one." } },
+    desc: { true: "", false: "" } },
   { key: "sound", icon: "speaker", ic: "#ea4a3b", title: "Click sounds", type: "toggle",
-    desc: { true: "Bleep.", false: "Tiny bleeps on every click." } },
+    desc: { true: "", false: "" } },
   { key: "productivity", icon: "sliders", ic: "#f07a2e", title: "Productivity", type: "range" },
 ];
 
@@ -146,7 +146,7 @@ function render() {
       desc = r.desc[v];
       ctrl = `<div class="ava-pick" role="radiogroup" aria-label="Avatar">${r.opts.map(([k, l]) => {
         const art = k === "me" ? `<img src="assets/head.png" alt="" class="sprite" />` : pixelArt(AVATARS[k].rows, AVATARS[k].pal);
-        return `<button role="radio" aria-checked="${k === v}" aria-label="${l}" class="ava${k === v ? " is-on" : ""}" data-k="avatar" data-v="${k}">${art}<span class="mono">${l}</span></button>`;
+        return `<button role="radio" aria-checked="${k === v}" aria-label="${l}" class="ava${k === v ? " is-on" : ""}" data-k="avatar" data-v="${k}">${art}</button>`;
       }).join("")}</div>`;
     } else if (r.type === "toggle") {
       desc = r.desc[String(!!v)];
