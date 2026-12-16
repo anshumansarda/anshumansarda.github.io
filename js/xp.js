@@ -9,9 +9,9 @@ const ROLES = [
     note: "Building with customers so the product fits how they actually work." },
   { when: "2023 — 2025", year: "2023", role: "Senior Consultant", org: "Red Frame Lab", where: "Ohio",
     note: "Data and automation work for clients. Joined as a consultant, promoted to senior." },
-  { when: "Spring 2024", year: "2024", role: "Private Equity Intern", org: "DeBere Partners", where: "London",
+  { when: "Spring 2024", year: "2024", role: "Private Equity Intern", org: "DeBere Partners", where: "London", href: "https://www.deberepartners.com/", site: "deberepartners.com",
     note: "Investor mapping for a Series B, DCF and LBO models, investment memos." },
-  { when: "Summer 2023", year: "2023", role: "Research Analyst", org: "Aditya Birla Capital", where: "Kolkata",
+  { when: "Summer 2023", year: "2023", role: "Research Analyst", org: "Aditya Birla Capital", where: "Kolkata", href: "https://wealth.adityabirlacapital.com/", site: "Aditya Birla Capital Wealth",
     note: "Equity research on pharma and tech, and dashboards to keep track of it." },
   { when: "2023", year: "2023", role: "CTO", org: "Denny Express",
     note: "A delivery app with live tracking and automated dispatch. Raised $$$ in seed money." },
@@ -64,7 +64,7 @@ export function initXP() {
     <ol class="xl-list">
       ${past.map((r, n) => {
         const i = n + 1, age = n / (past.length - 1);
-        const led = next(i).map(({ b, why }) => `<button class="xl-led" data-go="${b}">led to <b>${esc(ROLES[b].org)}</b> <span>· ${esc(why)}</span></button>`).join("");
+        const led = next(i).map(({ b, why }) => `<button class="xl-led" data-go="${b}">next <b>${esc(ROLES[b].role)}</b> <span>· ${esc(why)}</span></button>`).join("");
         return `
       <li class="xl-row" data-i="${i}" data-k="${KIND[i]}" style="--age:${age.toFixed(2)}">
         <button class="xl-sum" aria-expanded="false">
@@ -75,7 +75,8 @@ export function initXP() {
           <span class="xl-chev" aria-hidden="true"></span>
         </button>
         <div class="xl-more"><div>
-          <p>${esc(r.note)}${r.href ? ` <a href="${r.href}" target="_blank" rel="noopener">visit ↗</a>` : ""}</p>
+          <p>${esc(r.note)}</p>
+          ${r.href ? `<a class="xl-site" href="${r.href}" target="_blank" rel="noopener">${esc(r.site || r.org)} ↗</a>` : ""}
           ${led}
         </div></div>
       </li>`;

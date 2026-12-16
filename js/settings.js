@@ -145,7 +145,7 @@ function render() {
     } else if (r.type === "avatar") {
       desc = r.desc[v];
       ctrl = `<div class="ava-pick" role="radiogroup" aria-label="Avatar">${r.opts.map(([k, l]) => {
-        const art = k === "me" ? `<img src="assets/head.png" alt="" class="sprite" />` : pixelArt(AVATARS[k].rows, AVATARS[k].pal);
+        const art = k === "me" ? `<img src="assets/head.png" alt="" class="sprite" />` : pixelArt(crop(AVATARS[k].rows), AVATARS[k].pal);
         return `<button role="radio" aria-checked="${k === v}" aria-label="${l}" class="ava${k === v ? " is-on" : ""}" data-k="avatar" data-v="${k}">${art}</button>`;
       }).join("")}</div>`;
     } else if (r.type === "toggle") {
@@ -162,6 +162,16 @@ function render() {
     </div>`;
   }).join("");
   paintGlyphs(group);
+}
+
+// trim empty rows/columns so every avatar fills its tile the same way
+function crop(rows) {
+  const filled = (c) => c && c !== "." && c !== " ";
+  const ys = rows.map((r, y) => ([...r].some(filled) ? y : -1)).filter((y) => y >= 0);
+  let x0 = Infinity, x1 = -1;
+  rows.forEach((r) => [...r].forEach((c, x) => { if (filled(c)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } }));
+  if (!ys.length) return rows;
+  return rows.slice(ys[0], ys[ys.length - 1] + 1).map((r) => r.padEnd(x1 + 1, ".").slice(x0, x1 + 1));
 }
 
 export function initSettings() {

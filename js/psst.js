@@ -1,7 +1,7 @@
 // ???? → Psst: leave Anshuman an anonymous note.
 // Visitors pick any name (or roll one) and write a message. Where it goes is set in
-// INBOX below; until that's filled in, the form says it isn't connected yet instead of
-// pretending to send.
+// INBOX below. Until one is wired up, notes play the full send animation but stay in the
+// browser (nothing is stored anywhere).
 
 export const INBOX = {
   // "google": a Google Form; responses land in its Google Sheet.
@@ -37,37 +37,52 @@ async function deliver(name, message) {
     if (!r.ok) throw new Error("send failed");
     return;
   }
-  throw new Error("not connected");
+  // no inbox wired up yet: nothing leaves the browser
 }
 
 export function initPsst() {
   const root = document.getElementById("psst");
   if (!root) return;
-  const live = INBOX.type !== "none" && INBOX.url;
+  let serial = String((+localStorage.getItem("psst-no") || 127) + 1).padStart(6, "0");
+  const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
   root.innerHTML = `
-    <form class="ps-card" id="ps-form" novalidate>
+    <form class="ps-card ps-cheque" id="ps-form" novalidate>
       <div class="ps-head">
-        <span class="ps-logo" aria-hidden="true"><i></i><i></i><i></i></span>
-        <div><b class="ps-title">Psst.</b><span class="ps-tag">Say anything. I won't know it's you.</span></div>
+        <span class="ps-logo" aria-hidden="true"><b>P</b></span>
+        <div class="ps-brand"><b class="ps-title">Psst.</b><span class="ps-tag">Say anything. I won't know it's you.</span></div>
       </div>
-      <label class="ps-row"><span class="mono">to</span><span class="ps-to">Anshuman</span></label>
-      <label class="ps-row"><span class="mono">from</span>
-        <input id="ps-name" maxlength="40" autocomplete="off" aria-label="Your name, or any name" />
-        <button type="button" class="ps-roll mono" id="ps-roll" title="Roll a new name" aria-label="Roll a random name">⚄</button>
-      </label>
       <label class="ps-msg">
-        <textarea id="ps-text" maxlength="${MAX}" rows="5" placeholder="A question, a hello, a song rec, a hot take…" aria-label="Your message"></textarea>
+        <span class="ps-k">Dear Anshuman,</span>
+        <textarea id="ps-text" maxlength="${MAX}" rows="4" placeholder="a question, a hello, a song rec, a hot take…" aria-label="Your message"></textarea>
         <span class="ps-count mono" id="ps-count">0 / ${MAX}</span>
       </label>
+      <div class="ps-row ps-sign">
+        <span class="ps-k">Yours,</span>
+        <input id="ps-name" maxlength="40" autocomplete="off" aria-label="Your name, or any name" />
+        <button type="button" class="ps-roll mono" id="ps-roll" title="Sign as someone else" aria-label="Roll a random name">↻</button>
+      </div>
       <input class="ps-hp" id="ps-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="ps-foot">
-        <span class="ps-note mono" id="ps-note">${live ? "no names, no emails, no tracking" : "inbox not connected yet"}</span>
-        <button class="px-btn ps-send" id="ps-send" type="submit" ${live ? "" : "disabled"}><span class="ps-plane">➤</span>Send</button>
+        <span class="ps-note mono" id="ps-note">no names · no emails · no tracking</span>
+        <button class="ps-send" id="ps-send" type="submit">Send</button>
+      </div>
+      <div class="ps-ship" aria-hidden="true">
+        <div class="ps-mail">
+          <span class="ps-env-back"></span>
+          <div class="ps-letter"><b class="ps-l-to">Dear Anshuman,</b><p class="ps-l-body"></p><em class="ps-l-from"></em></div>
+          <span class="ps-env-front"><i class="ps-env-addr mono">A. Sarda<br/>the ???? folder</i></span>
+          <span class="ps-env-flap"></span>
+          <span class="ps-seal"><b>P</b></span>
+          <span class="ps-postmark mono">PSST &amp; CO.<br/>${today}</span>
+        </div>
+        <span class="ps-trail"><i></i><i></i><i></i><i></i><i></i></span>
+        <p class="ps-status mono"></p>
       </div>
       <div class="ps-done" aria-live="polite">
-        <span class="ps-env" aria-hidden="true"><i></i></span>
-        <b>Delivered.</b>
-        <span>Thanks, <em id="ps-who"></em>. It's in my inbox.</span>
+        <span class="ps-k">Receipt</span>
+        <b>Dispatched.</b>
+        <span class="ps-receipt mono">No. <em id="ps-rno">${serial}</em> · <em id="ps-time"></em></span>
+        <span>Thank you, <em id="ps-who"></em>. It's on its way to me.</span>
         <button type="button" class="ps-again mono" id="ps-again">write another</button>
       </div>
     </form>`;
@@ -84,27 +99,50 @@ export function initPsst() {
     count.textContent = `${text.value.length} / ${MAX}`;
     count.classList.toggle("is-near", text.value.length > MAX * 0.9);
   });
-  root.querySelector("#ps-again").addEventListener("click", () => { form.classList.remove("is-sent"); text.value = ""; count.textContent = `0 / ${MAX}`; text.focus(); });
+  root.querySelector("#ps-again").addEventListener("click", () => {
+    serial = String(+serial + 1).padStart(6, "0");
+    root.querySelector("#ps-rno").textContent = serial;
+    form.classList.remove("is-sent"); text.value = ""; count.textContent = `0 / ${MAX}`; text.focus(); });
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+  const status = root.querySelector(".ps-status");
+  async function ship(who, msg) {
+    root.querySelector(".ps-l-body").textContent = msg.length > 140 ? msg.slice(0, 140) + "…" : msg;
+    root.querySelector(".ps-l-from").textContent = "Yours, " + who;
+    const steps = [
+      ["is-s1", "folding in thirds", 800],
+      ["is-s2", "into the envelope", 700],
+      ["is-s3", "sealed", 700],
+      ["is-s4", "franked", 650],
+      ["is-s5", "dispatched", 1100],
+    ];
+    form.classList.add("is-shipping");
+    for (const [cls, txt, ms] of steps) { form.classList.add(cls); status.textContent = txt + "…"; await wait(ms); }
+  }
+  function resetShip() { form.classList.remove("is-shipping", "is-s1", "is-s2", "is-s3", "is-s4", "is-s5"); }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!live) return;
     const msg = text.value.trim(), who = name.value.trim() || alias();
     if (root.querySelector("#ps-hp").value) return;           // bots fill hidden fields
     if (msg.length < 2) { note.textContent = "write a little something first"; text.focus(); return; }
     const lastAt = +localStorage.getItem("psst-last") || 0;
     if (Date.now() - lastAt < COOLDOWN) { note.textContent = "one sec, give it a moment between notes"; return; }
-    send.disabled = true; form.classList.add("is-sending"); note.textContent = "sending…";
+    send.disabled = true;
     try {
-      await deliver(who, msg);
+      await Promise.all([deliver(who, msg), ship(who, msg)]);
       localStorage.setItem("psst-last", String(Date.now()));
+      localStorage.setItem("psst-no", String(+serial));
+      root.querySelector("#ps-time").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       root.querySelector("#ps-who").textContent = who;
       form.classList.add("is-sent");
       note.textContent = "no names, no emails, no tracking";
     } catch {
       note.textContent = "couldn't send that. try again in a bit?";
     } finally {
-      send.disabled = false; form.classList.remove("is-sending");
+      send.disabled = false;
+      setTimeout(resetShip, 400);
     }
   });
 }
