@@ -47,28 +47,43 @@ const ready = Promise.all([
   }),
 ]).then(() => { loaded = true; });
 
+const stepEl = $("#ld-step");
+const STEPS = [[0, "unpacking folders"], [34, "waking up the walker"], [68, "polishing pixels"], [100, "ready"]];
+let stepNow = STEPS[0][1];
+function setStep(text) {
+  if (text === stepNow) return;
+  stepNow = text;
+  if (reduced) { stepEl.textContent = text; return; }
+  stepEl.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 160, easing: "ease-in" }).onfinish = () => {
+    stepEl.textContent = text;
+    stepEl.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
+  };
+}
 function setPct(p) {
   const v = Math.round(p);
   pctEl.textContent = v;
-  fill.style.width = v + "%";
+  fill.style.width = p.toFixed(2) + "%";
   bar.setAttribute("aria-valuenow", v);
+  setStep(STEPS.filter((x) => v >= x[0]).pop()[1]);
 }
 
 function runLoader() {
-  const DUR = reduced ? 300 : 1900;
+  const DUR = reduced ? 300 : 2100;
   const start = performance.now();
+  loader.classList.add("is-on");
   if (!reduced) {
     ldWalker.classList.add("walking");
+    // stroll in and ease to a stop, rather than walking at full speed into a wall
     ldWalker.animate(
-      [{ transform: "translateX(-42vw)" }, { transform: "translateX(0)" }],
-      { duration: DUR * 0.85, easing: "linear", fill: "both" }
+      [{ transform: "translateX(-38vw)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translateX(0)", opacity: 1 }],
+      { duration: DUR * 0.9, easing: "cubic-bezier(.25,.6,.35,1)", fill: "both" }
     ).onfinish = () => ldWalker.classList.remove("walking");
   }
   function frame(now) {
     if (finished) return;
     const t = Math.min(1, (now - start) / DUR);
     // hold at 92% until assets are ready
-    const eased = 1 - Math.pow(1 - t, 2.2);
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // ease in-out
     const p = loaded ? eased * 100 : Math.min(eased * 100, 92);
     setPct(p);
     if (t >= 1 && loaded) finishLoader();
@@ -81,6 +96,12 @@ function finishLoader() {
   if (finished) return;
   finished = true;
   setPct(100);
+  loader.classList.add("is-ready");
+  // a short beat on "ready" before everything moves
+  setTimeout(leaveLoader, reduced ? 0 : 380);
+}
+
+function leaveLoader() {
   const target = $("#walker .sprite");
   const from = $(".ld-walker .sprite");
   $("#walker").style.opacity = 0;
@@ -93,9 +114,7 @@ function finishLoader() {
     const dx = b.left + b.width / 2 - (a.left + a.width / 2);
     const dy = b.bottom - a.bottom;
     const s = b.height / a.height;
-    $(".ld-top").style.opacity = 0;
-    $(".ld-skip").style.opacity = 0;
-    loader.style.background = "transparent";
+    loader.classList.add("is-leaving");
     ldWalker.getAnimations().forEach((an) => an.cancel());
     ldWalker.classList.add("walking");
     const anim = ldWalker.animate(
@@ -103,7 +122,7 @@ function finishLoader() {
         { transform: "translate(0,0) scale(1)", transformOrigin: "50% 100%" },
         { transform: `translate(${dx}px, ${dy}px) scale(${s})`, transformOrigin: "50% 100%" },
       ],
-      { duration: reduced ? 1 : 750, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" }
+      { duration: reduced ? 1 : 950, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }
     );
     anim.onfinish = () => {
       $("#walker").style.opacity = 1;
@@ -214,6 +233,9 @@ let activeGame = null; // { name, cleanup }
 
 const games = {
   coin: () => import("./games/coin.js"),
+  memory: () => import("./games/memory.js"),
+  puzzle: () => import("./games/puzzle.js"),
+  paint: () => import("./games/paint.js"),
   blackjack: () => import("./games/blackjack.js"),
   snake: () => import("./games/snake.js"),
   roulette: () => import("./games/roulette.js"),
@@ -229,13 +251,24 @@ function parseHash() {
 function route() {
   if (!finished) return;
   const { win, sub } = parseHash();
+  if (win === "contact" || win === "settings") {
+    if (openWin) closeWindow(false);
+    openMe(win === "settings");
+    return;
+  }
   const el = win && $(`#win-${win}`);
   if (!el) { if (openWin) closeWindow(false); return; }
+  closeMe(false);
   if (openWin !== el) {
-    if (openWin) hideWin(openWin, true);
-    showWin(el);
+    const sibling = !!openWin;
+    if (openWin) {
+      if (openWin.id === "win-games") showGame(null);
+      hideWin(openWin, true);
+    }
+    showWin(el, sibling);
   }
   if (win === "games") showGame(sub);
+  if (el.querySelector(".doc")) showDoc(el, sub);
   if (win === "map" && !globeLoaded) {
     globeLoaded = true;
     import("./globe.js").then((m) => m.initGlobe());
@@ -244,15 +277,20 @@ function route() {
 let globeLoaded = false;
 addEventListener("hashchange", route);
 
-function showWin(el) {
+const originFor = (el) => folders.find((f) => f.dataset.open === (el.dataset.parent || el.id.replace("win-", "")));
+
+function showWin(el, sibling = false) {
   if (lastOrigin && `win-${lastOrigin.dataset.open}` !== el.id) lastOrigin = null;
   openWin = el;
   el.hidden = false;
   scrim.hidden = false;
   desk.inert = true;
   requestAnimationFrame(() => scrim.classList.add("show"));
-  const origin = lastOrigin || folders.find((f) => `win-${f.dataset.open}` === el.id);
-  if (!reduced && origin) {
+  const origin = lastOrigin || originFor(el);
+  if (sibling && !reduced) {
+    // moving between a folder and something inside it: a quiet slide, no zoom
+    el.animate([{ opacity: 0, transform: "translateY(10px) scale(.985)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+  } else if (!reduced && origin) {
     const o = $(".f-body", origin).getBoundingClientRect();
     const w = el.getBoundingClientRect();
     const dx = o.left + o.width / 2 - (w.left + w.width / 2);
@@ -269,7 +307,7 @@ function showWin(el) {
 }
 
 function hideWin(el, instant) {
-  const origin = folders.find((f) => `win-${f.dataset.open}` === el.id);
+  const origin = originFor(el);
   const done = () => { el.hidden = true; };
   if (instant || reduced || !origin) { done(); return; }
   const o = $(".f-body", origin).getBoundingClientRect();
@@ -285,8 +323,9 @@ function hideWin(el, instant) {
 function closeWindow(updateHash = true) {
   if (!openWin) return;
   const el = openWin;
-  const origin = folders.find((f) => `win-${f.dataset.open}` === el.id);
+  const origin = originFor(el);
   if (el.id === "win-games") showGame(null);
+  if (el.querySelector(".doc")) setTimeout(() => showDoc(el, null), 340);
   hideWin(el);
   openWin = null;
   scrim.classList.remove("show");
@@ -300,15 +339,85 @@ function closeWindow(updateHash = true) {
 $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeWindow()));
 scrim.addEventListener("click", () => closeWindow());
 
+/* ---------------- folders of files (about, work) ---------------- */
+const winTitles = new Map();
+function showDoc(el, name) {
+  const title = $(".win-bar h2", el);
+  if (!winTitles.has(el)) winTitles.set(el, title.textContent);
+  const home = $(".folder-home", el);
+  const back = $("[data-doc-back]", el);
+  const doc = name && $(`.doc[data-doc="${name}"]`, el);
+  $$(".doc", el).forEach((d) => { d.hidden = d !== doc; });
+  home.hidden = !!doc;
+  back.hidden = !doc;
+  title.textContent = doc ? doc.dataset.title : winTitles.get(el);
+  $(".win-body", el).scrollTop = 0;
+  if (doc && !reduced) doc.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+  if (doc) back.focus({ preventScroll: true });
+}
+$$("[data-doc-open]").forEach((f) => f.addEventListener("click", () => {
+  const win = f.closest(".win").id.replace("win-", "");
+  location.hash = `${win}/${f.dataset.docOpen}`;
+}));
+$$("[data-doc-back]").forEach((b) => b.addEventListener("click", () => {
+  location.hash = b.closest(".win").id.replace("win-", "");
+}));
+
+$$("[data-goto]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.goto; }));
+$$("[data-parent-back]").forEach((b) => b.addEventListener("click", () => {
+  location.hash = b.closest(".win").dataset.parent;
+}));
+
+/* ---------------- profile sheet: contact + settings ---------------- */
+const meBtn = $("#me-btn");
+const mePop = $("#mepop");
+function openMe(toSettings = false) {
+  if (!mePop.hidden) {
+    if (toSettings) $("#me-settings").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    return;
+  }
+  mePop.hidden = false;
+  meBtn.setAttribute("aria-expanded", "true");
+  $(".me-scroll", mePop).scrollTop = 0;
+  if (!reduced) {
+    mePop.animate(
+      [{ opacity: 0, transform: "translateY(-8px) scale(.96)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+      { duration: 320, easing: "cubic-bezier(.2,.9,.25,1)" }
+    );
+  }
+  if (toSettings) requestAnimationFrame(() => $("#me-settings").scrollIntoView({ block: "start" }));
+  $("#me-x").focus({ preventScroll: true });
+}
+function closeMe(updateHash = true) {
+  if (mePop.hidden) return;
+  meBtn.setAttribute("aria-expanded", "false");
+  const done = () => { mePop.hidden = true; };
+  if (reduced) done();
+  else mePop.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px) scale(.97)" }], { duration: 180, easing: "ease-in" }).onfinish = done;
+  const { win } = parseHash();
+  if (updateHash && (win === "contact" || win === "settings")) history.pushState(null, "", location.pathname + location.search);
+}
+meBtn.addEventListener("click", (e) => { e.stopPropagation(); if (mePop.hidden) openMe(); else closeMe(); });
+$("#me-x").addEventListener("click", () => { closeMe(); meBtn.focus({ preventScroll: true }); });
+addEventListener("pointerdown", (e) => {
+  if (!mePop.hidden && !e.target.closest("#me-wrap")) closeMe();
+});
+$("#me-copy")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText("anshumansarda17@gmail.com"); b.textContent = "copied ✓"; }
+  catch { b.textContent = "select it ↑"; }
+  setTimeout(() => (b.textContent = "copy"), 1600);
+});
+
 /* ---------------- games ---------------- */
 const menu = $("#game-menu");
 const stage = $("#game-stage");
 const backBtn = $("[data-game-back]");
 const gamesTitle = $("#t-games");
-const titles = { coin: "Heads or Tails", blackjack: "Blackjack", snake: "Snake", roulette: "Roulette", slots: "Slots", tictactoe: "Tic Tac Toe+" };
+const titles = { coin: "Heads or Tails", blackjack: "Blackjack", snake: "Snake", roulette: "Roulette", slots: "Slots", tictactoe: "Tic Tac Toe+", memory: "Memory", puzzle: "Puzzle", paint: "Pixel Paint" };
 
 $$(".game-card").forEach((c) => c.addEventListener("click", () => { location.hash = `games/${c.dataset.game}`; }));
-backBtn.addEventListener("click", () => { location.hash = "games"; });
+backBtn.addEventListener("click", () => { location.hash = parseHash().sub ? "games" : "extras"; });
 
 async function showGame(name) {
   if (activeGame && activeGame.name === name) return;
@@ -317,7 +426,7 @@ async function showGame(name) {
   if (!name || !games[name]) {
     stage.hidden = true;
     menu.hidden = false;
-    backBtn.hidden = true;
+    backBtn.hidden = false;
     gamesTitle.textContent = "Games";
     return;
   }
@@ -335,15 +444,22 @@ async function showGame(name) {
 /* ---------------- keyboard ---------------- */
 addEventListener("keydown", (e) => {
   if (!finished) return;
+  if (e.key === "Escape" && !mePop.hidden) {
+    e.preventDefault();
+    closeMe();
+    meBtn.focus({ preventScroll: true });
+    return;
+  }
   if (e.key === "Escape" && openWin) {
     e.preventDefault();
     const { win, sub } = parseHash();
-    if (win === "games" && sub) location.hash = "games";
+    if (sub) location.hash = win;
+    else if (openWin.dataset.parent) location.hash = openWin.dataset.parent;
     else closeWindow();
     return;
   }
   if (!openWin && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    const map = { 1: "about", 2: "work", 3: "map", 4: "games", 5: "contact", 6: "settings" };
+    const map = { 1: "about", 2: "work", 3: "extras" };
     if (map[e.key]) {
       const f = folders.find((x) => x.dataset.open === map[e.key]);
       f.click();

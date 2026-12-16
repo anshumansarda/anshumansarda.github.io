@@ -6,14 +6,22 @@ import { TRIPS } from "./trips.js";
 import { landmark } from "./landmarks.js";
 import { speed } from "./settings.js";
 
-const N = 200;           // canvas resolution
-const R = 94;            // globe radius in canvas pixels
+const N = 320;           // canvas resolution
+const BASE_R = 140;      // globe radius in canvas pixels at 1x (room left for the atmosphere)
+const GLOW = 16;         // atmosphere width in canvas pixels
+const ZMIN = 1, ZMAX = 8;
+// 4x4 ordered dither, so light falls off in clean pixel steps instead of hard bands
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+// five light levels from the three in each palette: highlight, lit, mid, shade, deep
+const five = (a) => [mix(a[0], [255, 255, 255], 0.32), a[0], a[1], a[2], mix(a[2], [8, 10, 30], 0.38)];
+let R = BASE_R;
 const CX = N / 2;
 const GW = 1440, GH = 720; // lookup grid (0.25°)
 const D2R = Math.PI / 180;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const PAL = {
+const PAL_RAW = {
   day: {
     ocean: [[113, 160, 247], [74, 132, 240], [52, 104, 210]],
     land: [[255, 253, 247], [236, 235, 229], [206, 203, 194]],
@@ -22,6 +30,7 @@ const PAL = {
     grid: [143, 181, 250],
     coast: [22, 22, 20],
     border: [150, 146, 136],
+    rim: [22, 22, 20],
   },
   night: {
     ocean: [[40, 52, 92], [30, 40, 74], [20, 27, 52]],
@@ -31,8 +40,16 @@ const PAL = {
     grid: [52, 66, 112],
     coast: [10, 10, 14],
     border: [40, 42, 54],
+    rim: [10, 10, 14],
   },
 };
+const PAL = {};
+for (const [k, p] of Object.entries(PAL_RAW)) {
+  PAL[k] = { ...p, ocean: five(p.ocean), land: five(p.land), been: five(p.been), pick: five(p.pick) };
+}
+PAL.day.glow = [150, 205, 255];
+PAL.night.glow = [96, 130, 255];
+
 
 /* ---------- topojson → rings ---------- */
 export function decode(topo) {
@@ -119,20 +136,42 @@ export function initGlobe() {
   const band = new Uint8Array(P);       // 0 lit, 1 mid, 2 shade
   const kind = new Uint8Array(P);       // 0 outside, 1 sphere, 2 rim
   const L = [-0.48, 0.58, 0.66];
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const i = y * N + x;
-      const nx = (x + 0.5 - CX) / R, ny = -(y + 0.5 - CX) / R;
-      const d2 = nx * nx + ny * ny;
-      if (d2 <= 1) {
-        const z = Math.sqrt(1 - d2);
-        vX[i] = nx; vY[i] = ny; vZ[i] = z;
-        kind[i] = 1;
-        const lum = nx * L[0] + ny * L[1] + z * L[2];
-        band[i] = lum > 0.62 ? 0 : lum > 0.22 ? 1 : 2;
-      } else if (Math.sqrt(d2) <= 1 + 3 / R) kind[i] = 2;
+  // zooming grows the sphere until it spills past the square and fills it
+  let zoom = 1, zoomTo = 1;
+  const glowA = new Uint8Array(P);      // atmosphere alpha per pixel
+  function geometry() {
+    R = BASE_R * zoom;
+    const rim = 3;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        const dx = x + 0.5 - CX, dy = y + 0.5 - CX;
+        const dpx = Math.sqrt(dx * dx + dy * dy);
+        const nx = dx / R, ny = -dy / R;
+        const d2 = nx * nx + ny * ny;
+        const th = BAYER[(y & 3) * 4 + (x & 3)];
+        kind[i] = 0;
+        if (d2 <= 1) {
+          const z = Math.sqrt(1 - d2);
+          vX[i] = nx; vY[i] = ny; vZ[i] = z;
+          kind[i] = 1;
+          // diffuse light plus a soft specular hot spot, then dithered into five levels
+          const lum = nx * L[0] + ny * L[1] + z * L[2];
+          const spec = Math.pow(Math.max(0, lum), 24) * 0.55;
+          const v = Math.max(0, Math.min(1, (lum + 0.35) / 1.3 + spec)); // 0 dark … 1 bright
+          const level = (1 - v) * 4 + (th - 0.5);
+          band[i] = Math.max(0, Math.min(4, Math.round(level)));
+          // the limb darkens a little more, it sells the curve
+          if (z < 0.18 && band[i] < 4 && th > z / 0.18) band[i]++;
+        } else if (dpx <= R + rim) kind[i] = 2;
+        else if (dpx <= R + rim + GLOW) {
+          const t = 1 - (dpx - R - rim) / GLOW;          // 1 at the rim, 0 at the edge
+          if (t * t > th * 0.9) { kind[i] = 3; glowA[i] = Math.round(70 + 150 * t * t); }
+        }
+      }
     }
   }
+  geometry();
   const cell = new Int32Array(P);       // which grid cell each pixel shows this frame
 
   let countries = [], grid = null;
@@ -164,7 +203,8 @@ export function initGlobe() {
     for (let i = 0; i < P; i++) {
       const o = i * 4;
       if (kind[i] === 0) { px[o + 3] = 0; continue; }
-      if (kind[i] === 2) { px[o] = 22; px[o + 1] = 22; px[o + 2] = 20; px[o + 3] = 255; continue; }
+      if (kind[i] === 2) { const r = theme.rim; px[o] = r[0]; px[o + 1] = r[1]; px[o + 2] = r[2]; px[o + 3] = 255; continue; }
+      if (kind[i] === 3) { const r = theme.glow; px[o] = r[0]; px[o + 1] = r[1]; px[o + 2] = r[2]; px[o + 3] = glowA[i]; continue; }
       const id = grid ? grid[cell[i]] : 0;
       let c;
       const right = (i % N) < N - 1 && kind[i + 1] === 1 ? (grid ? grid[cell[i + 1]] : 0) : id;
@@ -175,8 +215,7 @@ export function initGlobe() {
           // faint graticule every 30 degrees
           const g = cell[i], gx = g % GW, gy = (g / GW) | 0;
           const onGrid = gx % (GW / 12) < 2 || gy % (GH / 6) < 2;
-          c = onGrid && band[i] < 2 ? theme.grid : theme.ocean[band[i]];
-          if (band[i] === 2 && ((i % N) + ((i / N) | 0)) % 2 === 0) c = theme.ocean[1]; // dither the shadow edge
+          c = onGrid && band[i] < 3 ? theme.grid : theme.ocean[band[i]];
         }
       } else {
         if (right === 0 || down === 0) c = theme.coast;
@@ -216,7 +255,7 @@ export function initGlobe() {
     TRIPS.forEach((t, i) => {
       const p = project(t, sl, cl);
       const b = pins[i];
-      const vis = p.cosc > 0.08;
+      const vis = p.cosc > 0.08 && p.x > 6 && p.x < N - 6 && p.y > 14 && p.y < N - 2;
       b.style.left = (p.x / N) * 100 + "%";
       b.style.top = (p.y / N) * 100 + "%";
       b.style.setProperty("--d", Math.max(0, Math.min(1, p.cosc)).toFixed(3));
@@ -284,15 +323,44 @@ export function initGlobe() {
   const uniq = new Set(TRIPS.map((t) => t.country));
   document.getElementById("map-count").textContent = `${uniq.size} ${uniq.size === 1 ? "country" : "countries"} so far`;
 
+  /* ---------- zoom ---------- */
+  const zIn = document.getElementById("globe-zin");
+  const zOut = document.getElementById("globe-zout");
+  const zLabel = document.getElementById("globe-zlvl");
+  function setZoom(z) {
+    zoomTo = Math.max(ZMIN, Math.min(ZMAX, z));
+    zIn.disabled = zoomTo >= ZMAX - 0.01;
+    zOut.disabled = zoomTo <= ZMIN + 0.01;
+    zLabel.textContent = zoomTo.toFixed(1).replace(/\.0$/, "") + "×";
+    box.classList.toggle("is-zoomed", zoomTo > 1.02);
+    idleUntil = performance.now() + 4000;
+    if (reduced) { zoom = zoomTo; geometry(); }
+    if (!running) start();
+  }
+  zIn.addEventListener("click", () => setZoom(zoomTo * 1.6));
+  zOut.addEventListener("click", () => setZoom(zoomTo / 1.6));
+  box.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    setZoom(zoomTo * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022)));
+  }, { passive: false });
+  box.addEventListener("dblclick", (e) => { if (!e.target.closest(".pin, .globe-zoom")) setZoom(zoomTo > 2.4 ? 1 : zoomTo * 2); });
+  const touches = new Map();
+  let pinch0 = 0, pinchZ = 1;
+  const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+
   /* ---------- drag to spin ---------- */
   box.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".pin")) return;
+    if (e.target.closest(".pin, .globe-zoom")) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) { pinch0 = spread(); pinchZ = zoomTo; dragging = false; return; }
     dragging = true; lastX = e.clientX; lastY = e.clientY;
     vLam = vPhi = 0; tween = null;
-    box.setPointerCapture(e.pointerId);
+    try { box.setPointerCapture(e.pointerId); } catch {}
     box.classList.add("is-drag");
   });
   box.addEventListener("pointermove", (e) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2 && pinch0) { setZoom(pinchZ * (spread() / pinch0)); return; }
     if (!dragging) return;
     const k = 180 / Math.PI / ((box.offsetWidth * R) / N); // degrees per css px
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
@@ -301,7 +369,7 @@ export function initGlobe() {
     vLam = -dx * k; vPhi = dy * k;
     if (!running) draw();
   });
-  const endDrag = () => { if (!dragging) return; dragging = false; idleUntil = performance.now() + 2500; box.classList.remove("is-drag"); };
+  const endDrag = (e) => { if (e) touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; if (!dragging) return; dragging = false; idleUntil = performance.now() + 2500; box.classList.remove("is-drag"); };
   box.addEventListener("pointerup", endDrag);
   box.addEventListener("pointercancel", endDrag);
   box.addEventListener("click", (e) => { if (!e.target.closest(".pin") && card.dataset.pinned && Math.abs(vLam) < 0.5) hideCard(); });
@@ -312,6 +380,11 @@ export function initGlobe() {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(50, t - (lastT || t)) / 16.67;
     lastT = t;
+    if (Math.abs(zoomTo - zoom) > 0.002) {
+      zoom += (zoomTo - zoom) * (1 - Math.pow(0.78, dt));
+      if (Math.abs(zoomTo - zoom) <= 0.002) zoom = zoomTo;
+      geometry();
+    }
     if (tween) {
       const p = Math.min(1, (t - tween.t0) / tween.dur);
       const e = 1 - Math.pow(1 - p, 3);
@@ -322,7 +395,7 @@ export function initGlobe() {
       if (Math.abs(vLam) > 0.01 || Math.abs(vPhi) > 0.01) {
         lam += vLam * dt; phi = Math.max(-70, Math.min(70, phi + vPhi * dt));
         vLam *= Math.pow(0.93, dt); vPhi *= Math.pow(0.93, dt);
-      } else if (!hovering && !card.dataset.pinned && t > idleUntil && !reduced) {
+      } else if (!hovering && !card.dataset.pinned && t > idleUntil && !reduced && zoomTo <= 1.02) {
         lam += 0.18 * speed() * dt;
         phi += (18 - phi) * 0.01 * dt; // drift back to a nice tilt
       }
@@ -336,7 +409,15 @@ export function initGlobe() {
   }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
-  new MutationObserver(() => { if (win.hidden) { stop(); hideCard(); } else start(); })
+  // every visit starts on the whole globe
+  function resetZoom() {
+    zoom = zoomTo = 1;
+    geometry();
+    zIn.disabled = false; zOut.disabled = true;
+    zLabel.textContent = "1×";
+    box.classList.remove("is-zoomed");
+  }
+  new MutationObserver(() => { if (win.hidden) { stop(); hideCard(); resetZoom(); } else { resetZoom(); start(); } })
     .observe(win, { attributes: true, attributeFilter: ["hidden"] });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!win.hidden) start(); });
 

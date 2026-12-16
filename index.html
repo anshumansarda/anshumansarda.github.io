@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <!-- apply the saved theme before first paint so 3 AM mode doesn't flash -->
   <script>try{var p=JSON.parse(localStorage.getItem("as:settings")||"{}"),h=new Date().getHours();if(p.theme==="night"||(p.theme==="auto"&&(h>=22||h<6)))document.documentElement.dataset.theme="night";}catch(e){}</script>
@@ -41,6 +41,7 @@
         <span class="ld-fill"></span>
       </div>
       <p class="mono ld-pct"><span id="pct">0</span>%</p>
+      <p class="mono ld-step" id="ld-step">unpacking folders</p>
     </div>
     <div class="ld-walker">
       <img src="assets/sprite.png" alt="" class="sprite" width="133" height="384" />
@@ -52,13 +53,60 @@
   <!-- ============ DESK ============ -->
   <main id="desk">
     <header class="topbar">
-      <a class="chip glass" href="#" aria-label="Home">
-        <img src="assets/head.png" alt="" width="20" height="20" />
-        <span>anshuman sarda</span>
-      </a>
+      <div class="me-wrap" id="me-wrap">
+        <button class="chip glass me-btn" id="me-btn" aria-expanded="false" aria-controls="mepop" aria-label="Contact and settings">
+          <img src="assets/head.png" alt="" width="20" height="20" />
+          <span>anshuman sarda</span>
+          <span class="me-caret" aria-hidden="true"></span>
+        </button>
+        <div class="mepop glass" id="mepop" role="dialog" aria-label="Contact and settings" hidden>
+          <div class="me-scroll">
+            <div class="me-card">
+              <img src="assets/head.png" alt="" class="sprite" width="52" height="52" />
+              <div><b>Anshuman Sarda</b><span class="mono">@anshumansarda</span></div>
+              <button class="me-x" id="me-x" aria-label="Close"><span class="px-x"></span></button>
+            </div>
+
+            <div class="settings" id="settings">
+              <div class="appear" id="set-appear" role="radiogroup" aria-label="Appearance"></div>
+              <p class="me-h mono" id="me-settings">settings</p>
+      
+      <div class="set-group" id="set-group"></div>
+      <div class="set-group set-actions">
+        <div class="set-row">
+          <span class="set-ico" style="--ic:#3e7bf0" data-glyph="bolt"></span>
+          <div class="set-text"><b>Software update</b><span id="upd-msg">Check whether there's a newer version of me.</span></div>
+          <button class="px-btn set-btn" id="upd-btn">Check</button>
+        </div>
+        <div class="set-row">
+          <span class="set-ico" style="--ic:#ea4a3b" data-glyph="gear"></span>
+          <div class="set-text"><b>Factory reset</b><span id="reset-msg">Put every setting back the way it was.</span></div>
+          <button class="px-btn set-btn" id="reset-btn">Reset</button>
+        </div>
+        <div class="reset-bar" id="reset-bar" hidden><span></span></div>
+      </div>
+    </div>
+
+            <p class="me-h mono">contact</p>
+            <div class="me-group">
+              <ul class="socials me-socials" id="socials">
+        <li><a class="soc lq" data-lq="soc" style="--brand:#0a66c2" href="https://www.linkedin.com/in/anshumansarda" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><span class="soc-ico" data-glyph="linkedin"></span></a></li>
+        <li><a class="soc lq" data-lq="soc" style="--brand:#e1306c" href="https://www.instagram.com/unshusarda" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><span class="soc-ico" data-glyph="instagram"></span></a></li>
+        <li><a class="soc lq" data-lq="soc" style="--brand:#1f2328" href="https://github.com/anshumansarda" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><span class="soc-ico" data-glyph="github"></span></a></li>
+        <li><a class="soc lq" data-lq="soc" style="--brand:#fa2d48" href="https://music.apple.com/profile/lilsarda" target="_blank" rel="noopener" aria-label="Apple Music" title="Apple Music"><span class="soc-ico" data-glyph="music"></span></a></li>
+        <li><a class="soc lq" data-lq="soc" style="--brand:#6b6964" href="mailto:anshumansarda17@gmail.com" aria-label="Email anshumansarda17@gmail.com" title="anshumansarda17@gmail.com"><span class="soc-ico" data-glyph="mail"></span></a></li>
+        <!-- Not live yet: replace href="#" and remove aria-disabled / is-soon when ready -->
+        <li><a class="soc lq is-soon" data-lq="soc" style="--brand:#ff0033" href="#" aria-disabled="true" aria-label="YouTube (coming soon)" title="YouTube, soon"><span class="soc-ico" data-glyph="youtube"></span></a></li>
+      </ul>
+            </div>
+
+            <p class="me-os mono"><img src="assets/head.png" alt="" width="16" height="16" /> aOS 22 · none of this is useful, all of it works</p>
+          </div>
+        </div>
+      </div>
       <div class="clock-wrap" id="clock-wrap">
-        <button class="mono topbar-right clock-btn" id="clock-btn" aria-expanded="false" aria-controls="clockpop" aria-label="Show analog clock">
-          <span class="dot-live"></span><span id="clock">--:--</span>
+        <button class="mono topbar-right clock-btn glass" id="clock-btn" aria-expanded="false" aria-controls="clockpop" aria-label="Show analog clock">
+          <span class="dot-live"></span><span id="clock">--:--</span><span class="clock-caret" aria-hidden="true"></span>
         </button>
         <div class="clockpop glass" id="clockpop" role="dialog" aria-label="Analog clock" hidden>
           <button class="clockpop-x" id="clockpop-x" aria-label="Close clock"><span class="px-x"></span></button>
@@ -97,7 +145,7 @@
     </div>
 
     <nav class="folders" aria-label="Folders">
-      <button class="folder" data-open="about" style="--c:#3e7bf0;--c2:#2856b8;--ct:#2b5fd0">
+      <button class="folder" data-open="about" style="--c:#3a86ff;--c2:#1d5fd6;--ct:#1f63d6">
         <span class="f-body">
           <span class="f-back"></span>
           <span class="f-paper f-paper-1"><i></i><i></i><i></i></span>
@@ -107,7 +155,7 @@
         <span class="f-ground"></span>
         <span class="f-label pixel">About me</span>
       </button>
-      <button class="folder" data-open="work" style="--c:#2f9e5b;--c2:#1f7542;--ct:#23804a">
+      <button class="folder" data-open="work" style="--c:#8338ec;--c2:#5b1fb3;--ct:#6a25c9">
         <span class="f-body">
           <span class="f-back"></span>
           <span class="f-paper f-paper-1"><i></i><i></i><i></i></span>
@@ -117,45 +165,15 @@
         <span class="f-ground"></span>
         <span class="f-label pixel">Work</span>
       </button>
-      <button class="folder" data-open="map" style="--c:#f07a2e;--c2:#bd561a;--ct:#c8601f">
+      <button class="folder" data-open="extras" style="--c:#ff006e;--c2:#c2005a;--ct:#d1005a">
         <span class="f-body">
           <span class="f-back"></span>
           <span class="f-paper f-paper-1"><i></i><i></i><i></i></span>
           <span class="f-paper f-paper-2"><i></i><i></i></span>
-          <span class="f-front lq" data-lq="folder"><span class="f-sheen"></span><span class="f-glyph" data-glyph="globe"></span></span>
+          <span class="f-front lq" data-lq="folder"><span class="f-sheen"></span><span class="f-glyph f-q pixel">?</span></span>
         </span>
         <span class="f-ground"></span>
-        <span class="f-label pixel">Map</span>
-      </button>
-      <button class="folder" data-open="games" style="--c:#ea4a3b;--c2:#b42d22;--ct:#cf3a2c">
-        <span class="f-body">
-          <span class="f-back"></span>
-          <span class="f-paper f-paper-1"><i></i><i></i><i></i></span>
-          <span class="f-paper f-paper-2"><i></i><i></i></span>
-          <span class="f-front lq" data-lq="folder"><span class="f-sheen"></span><span class="f-glyph" data-glyph="pad"></span></span>
-        </span>
-        <span class="f-ground"></span>
-        <span class="f-label pixel">Games</span>
-      </button>
-      <button class="folder" data-open="contact" style="--c:#f3b52e;--c2:#c98a0f;--ct:#b07a08">
-        <span class="f-body">
-          <span class="f-back"></span>
-          <span class="f-paper f-paper-1"><i></i><i></i><i></i></span>
-          <span class="f-paper f-paper-2"><i></i><i></i></span>
-          <span class="f-front lq" data-lq="folder"><span class="f-sheen"></span><span class="f-glyph" data-glyph="mail"></span></span>
-        </span>
-        <span class="f-ground"></span>
-        <span class="f-label pixel">Contact</span>
-      </button>
-      <button class="folder" data-open="settings" style="--c:#8d8a82;--c2:#625f58;--ct:#5e5b55">
-        <span class="f-body">
-          <span class="f-back"></span>
-          <span class="f-paper f-paper-1"><i></i><i></i><i></i></span>
-          <span class="f-paper f-paper-2"><i></i><i></i></span>
-          <span class="f-front lq" data-lq="folder"><span class="f-sheen"></span><span class="f-glyph" data-glyph="gear"></span></span>
-        </span>
-        <span class="f-ground"></span>
-        <span class="f-label pixel">Settings</span>
+        <span class="f-label pixel">????</span>
       </button>
     </nav>
 
@@ -168,21 +186,30 @@
   <!-- About -->
   <section class="win lq" id="win-about" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-about" hidden>
     <header class="win-bar">
-      <span class="win-icon" style="--c:#3e7bf0"></span>
+      <button class="win-back" data-doc-back aria-label="Back to the folder" hidden><span class="px-arrow"></span></button>
+      <span class="win-icon" style="--c:#3a86ff"></span>
       <h2 class="pixel" id="t-about">About me</h2>
       <button class="win-close" aria-label="Close" data-close>
         <span class="px-x"></span>
       </button>
     </header>
-    <div class="win-body about">
-      <div class="about-intro">
-        <div>
-          <p class="eyebrow mono">hello</p>
-          <h3 class="about-hi">I'm Anshuman.</h3>
-          <p class="lede">I build websites because it's fun, and I haven't found a reason to stop.</p>
-          <p>Mostly I like making stuff on the internet that feels nice to click. No grand mission statement, just good fonts, too many open tabs, and shipping it anyway.</p>
+    <div class="win-body about folderish">
+      <div class="folder-home">
+        <h3 class="about-hi">Hi, I'm <em>Anshuman.</em></h3>
+        <div class="finder-bar mono"><span class="rainbow" aria-hidden="true"></span><span>6 items</span><span class="fb-mid">all of them harmless</span><span>open one</span></div>
+        <div class="files">
+          <button class="file" data-doc-open="photo"><span class="fi fi-img"><img src="assets/me.jpg" alt="" loading="lazy" /></span><span class="file-name pixel">me.jpg</span></button>
+          <button class="file" data-doc-open="about"><span class="fi fi-doc" style="--fc:#009ddc"></span><span class="file-name pixel">about.txt</span></button>
+          <button class="file" data-doc-open="contact"><span class="fi fi-doc" style="--fc:#e03a3e"></span><span class="file-name pixel">contact.txt</span></button>
+          <button class="file" data-doc-open="dice"><span class="fi fi-app fi-die"><i></i><i></i><i></i></span><span class="file-name pixel">Roll a Fact</span></button>
+          <button class="file" data-doc-open="dj"><span class="fi fi-app fi-vinyl"><span data-glyph="vinyl"></span></span><span class="file-name pixel">DJ Deck</span></button>
+          <a class="file is-alias" href="#work"><span class="fi fi-folder" style="--c:#6e9a7c"><i class="alias-mark" aria-hidden="true">↗</i></span><span class="file-name pixel">work</span></a>
         </div>
-        <button class="polaroid" id="polaroid" aria-pressed="false" aria-label="Flip the photo">
+      </div>
+      <article class="doc" data-doc="photo" data-title="me.jpg" hidden>
+        <header class="doc-head"><span class="fi fi-img"></span><div><b class="pixel">me.jpg</b><span class="mono">image · tap it to flip</span></div></header>
+        <div class="doc-body">
+          <div class="doc-photo"><button class="polaroid" id="polaroid" aria-pressed="false" aria-label="Flip the photo">
           <span class="pol-inner">
             <span class="pol-face pol-front">
               <span class="photo"><img src="assets/me.jpg" alt="Anshuman Sarda, smiling, in a navy suit" loading="lazy" width="1024" height="1024" /></span>
@@ -194,33 +221,23 @@
             </span>
           </span>
           <span class="pol-hint mono">tap to flip</span>
-        </button>
-      </div>
-
-
-      <div class="about-grid">
-        <section>
-          <h4 class="mono">now</h4>
-          <p>Forward Deployed Engineer at <a class="ink-link" href="https://databook.com/" target="_blank" rel="noopener">Databook&nbsp;↗</a>.</p>
-        </section>
-        <section>
-          <h4 class="mono">from</h4>
-          <p>Grew up in Kolkata. College in Ohio, one semester in London. The full trail is in the Map folder.</p>
-        </section>
-      </div>
-
-      <section class="about-list about-sign">
-        <div class="zodiac-box" id="zodiac"></div>
-        <div>
-          <h4 class="mono">sign</h4>
-          <div class="sign-name"><span class="sign-glyph" data-glyph="pisces"></span><b>Pisces</b><span>feb 19 – mar 20</span></div>
-          <p>A March Pisces. Water sign, apparently a dreamer.</p>
+        </button></div>
         </div>
-      </section>
-
-      <section class="about-list">
-        <h4 class="mono">things i like</h4>
-        <ul class="tags">
+      </article>
+      <article class="doc" data-doc="about" data-title="about.txt" hidden>
+        <header class="doc-head"><span class="fi fi-doc" style="--fc:#009ddc"></span><div><b class="pixel">about.txt</b><span class="mono">plain text · short on purpose</span></div></header>
+        <div class="doc-body txt">
+          <section class="txt-sec">
+            <h4 class="mono">now</h4>
+            <p class="doc-text">Forward Deployed Engineer at <a class="ink-link" href="https://databook.com/" target="_blank" rel="noopener">Databook&nbsp;↗</a>.</p>
+          </section>
+          <section class="txt-sec">
+            <h4 class="mono">from</h4>
+            <p class="doc-text">Grew up in Kolkata. College in Ohio, one semester in London. The full trail is on the <a class="ink-link" href="#map">map</a>.</p>
+          </section>
+          <section class="txt-sec">
+            <h4 class="mono">likes</h4>
+            <ul class="tags">
           <li style="--ic:#161614"><span class="tag-ico" data-glyph="pool"></span>8 ball pool</li>
           <li style="--ic:#ea4a3b"><span class="tag-ico" data-glyph="pingpong"></span>table tennis</li>
           <li style="--ic:#c98a0f"><span class="tag-ico" data-glyph="ticket"></span>concerts &amp; events</li>
@@ -229,131 +246,85 @@
           <li style="--ic:#ea4a3b"><span class="tag-ico" data-glyph="pad"></span>little games</li>
           <li style="--ic:#2f9e5b"><span class="tag-ico" data-glyph="fonts"></span>good fonts</li>
         </ul>
-      </section>
-
-      <section class="about-list dice" id="dice">
+          </section>
+        </div>
+      </article>
+      <article class="doc" data-doc="contact" data-title="contact.txt" hidden>
+        <header class="doc-head"><span class="fi fi-doc" style="--fc:#e03a3e"></span><div><b class="pixel">contact.txt</b><span class="mono">plain text · I reply, eventually</span></div></header>
+        <div class="doc-body txt">
+          <ul class="ct-list">
+            <li><a href="mailto:anshumansarda17@gmail.com"><span class="ct-ico" style="--brand:#6b6964" data-glyph="mail"></span><b>Email</b><span class="mono">anshumansarda17@gmail.com</span></a></li>
+            <li><a href="https://www.linkedin.com/in/anshumansarda" target="_blank" rel="noopener"><span class="ct-ico" style="--brand:#0a66c2" data-glyph="linkedin"></span><b>LinkedIn</b><span class="mono">in/anshumansarda ↗</span></a></li>
+            <li><a href="https://www.instagram.com/unshusarda" target="_blank" rel="noopener"><span class="ct-ico" style="--brand:#e1306c" data-glyph="instagram"></span><b>Instagram</b><span class="mono">@unshusarda ↗</span></a></li>
+            <li><a href="https://github.com/anshumansarda" target="_blank" rel="noopener"><span class="ct-ico" style="--brand:#1f2328" data-glyph="github"></span><b>GitHub</b><span class="mono">anshumansarda ↗</span></a></li>
+            <li><a href="https://music.apple.com/profile/lilsarda" target="_blank" rel="noopener"><span class="ct-ico" style="--brand:#fa2d48" data-glyph="music"></span><b>Apple Music</b><span class="mono">lilsarda ↗</span></a></li>
+            <li class="is-soon"><span><span class="ct-ico" style="--brand:#b9b6ae" data-glyph="youtube"></span><b>YouTube</b><span class="mono">soon</span></span></li>
+          </ul>
+          <p class="ct-note mono">LinkedIn or email is the easiest way to reach me.</p>
+        </div>
+      </article>
+      <article class="doc" data-doc="dice" data-title="Roll a Fact" hidden>
+        <header class="doc-head"><span class="fi fi-app fi-die"><i></i><i></i><i></i></span><div><b class="pixel">Roll a Fact</b><span class="mono">application · one die</span></div></header>
+        <div class="doc-body">
+          <section class="about-list dice" id="dice">
         <button class="dice-btn" id="dice-btn" aria-label="Roll for a random fact">
           <span class="die" id="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </button>
         <div>
-          <h4 class="mono">roll for a fact</h4>
+          
           <p id="dice-fact" aria-live="polite">Tap the die.</p>
         </div>
       </section>
-
-      <section class="about-list dj">
-        <div class="dj-copy">
-          <h4 class="mono">dj, sometimes</h4>
-          <p>Techno and house, mostly. Press play.</p>
-          <button class="px-btn dj-play" id="dj-play" aria-pressed="false"><span class="dj-play-ico"></span><span class="dj-play-label">Play</span></button>
         </div>
-        <div class="dj-deck" id="dj-deck" aria-hidden="true">
-          <svg viewBox="0 0 280 130">
-            <rect x="6" y="8" width="270" height="118" rx="14" fill="#161614"/>
-            <rect x="2" y="4" width="270" height="118" rx="14" fill="#2b2b27" stroke="#161614" stroke-width="3"/>
-            <rect x="8" y="10" width="258" height="6" rx="3" fill="rgba(255,255,255,.08)"/>
-            <!-- left deck -->
-            <g class="dj-platter" style="transform-origin:62px 66px">
-              <circle cx="62" cy="66" r="44" fill="#161614"/>
-              <circle cx="62" cy="66" r="40" fill="#1f1f1d"/>
-              <circle cx="62" cy="66" r="33" fill="none" stroke="#2f2f2c" stroke-width="2"/>
-              <circle cx="62" cy="66" r="26" fill="none" stroke="#2f2f2c" stroke-width="2"/>
-              <circle cx="62" cy="66" r="14" fill="#3e7bf0"/>
-              <rect x="58" y="54" width="8" height="5" fill="#fffdf7" opacity=".9"/>
-              <circle cx="62" cy="66" r="3" fill="#fffdf7"/>
-            </g>
-            <g class="dj-arm dj-arm-l"><rect x="104" y="18" width="5" height="40" fill="#b9b6ae" stroke="#161614" stroke-width="1.5"/><rect x="100" y="56" width="12" height="9" fill="#ea4a3b" stroke="#161614" stroke-width="1.5"/><circle cx="106" cy="18" r="6" fill="#77746d" stroke="#161614" stroke-width="1.5"/></g>
-            <!-- mixer -->
-            <rect x="118" y="16" width="44" height="98" rx="6" fill="#ecebe5" stroke="#161614" stroke-width="2.5"/>
-            <g class="dj-vu dj-vu-l"></g>
-            <g class="dj-vu dj-vu-r"></g>
-            <rect x="128" y="72" width="4" height="26" fill="#161614"/>
-            <rect x="148" y="72" width="4" height="26" fill="#161614"/>
-            <rect class="dj-fader dj-fader-l" x="124" y="80" width="12" height="7" fill="#f3b52e" stroke="#161614" stroke-width="1.5"/>
-            <rect class="dj-fader dj-fader-r" x="144" y="76" width="12" height="7" fill="#f3b52e" stroke="#161614" stroke-width="1.5"/>
-            <rect x="126" y="104" width="28" height="3" fill="#161614"/>
-            <rect class="dj-xfade" x="135" y="100" width="10" height="11" fill="#fffdf7" stroke="#161614" stroke-width="1.5"/>
-            <!-- right deck -->
-            <g class="dj-platter dj-platter-r" style="transform-origin:218px 66px">
-              <circle cx="218" cy="66" r="44" fill="#161614"/>
-              <circle cx="218" cy="66" r="40" fill="#1f1f1d"/>
-              <circle cx="218" cy="66" r="33" fill="none" stroke="#2f2f2c" stroke-width="2"/>
-              <circle cx="218" cy="66" r="26" fill="none" stroke="#2f2f2c" stroke-width="2"/>
-              <circle cx="218" cy="66" r="14" fill="#ea4a3b"/>
-              <rect x="214" y="54" width="8" height="5" fill="#fffdf7" opacity=".9"/>
-              <circle cx="218" cy="66" r="3" fill="#fffdf7"/>
-            </g>
-            <g class="dj-arm dj-arm-r"><rect x="260" y="18" width="5" height="40" fill="#b9b6ae" stroke="#161614" stroke-width="1.5"/><rect x="256" y="56" width="12" height="9" fill="#3e7bf0" stroke="#161614" stroke-width="1.5"/><circle cx="262" cy="18" r="6" fill="#77746d" stroke="#161614" stroke-width="1.5"/></g>
-            <circle class="dj-led" cx="140" cy="24" r="3" fill="#77746d"/>
-          </svg>
+      </article>
+      <article class="doc" data-doc="dj" data-title="DJ Deck" hidden>
+        <header class="doc-head"><span class="fi fi-app fi-vinyl"><span data-glyph="vinyl"></span></span><div><b class="pixel">DJ Deck</b><span class="mono">application · two decks, one crossfader</span></div></header>
+        <div class="doc-body">
+          <div class="dj2" id="dj2" aria-label="Two-deck DJ mixer"></div>
         </div>
-      </section>
-
-      <p class="about-out mono">the serious stuff is in <a href="#work">work →</a></p>
+      </article>
     </div>
   </section>
 
   <!-- Work -->
   <section class="win lq" id="win-work" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-work" hidden>
     <header class="win-bar">
-      <span class="win-icon" style="--c:#2f9e5b"></span>
+      <button class="win-back" data-doc-back aria-label="Back to the folder" hidden><span class="px-arrow"></span></button>
+      <span class="win-icon" style="--c:#8338ec"></span>
       <h2 class="pixel" id="t-work">Work</h2>
       <button class="win-close" aria-label="Close" data-close><span class="px-x"></span></button>
     </header>
-    <div class="win-body about work">
-      <p class="eyebrow mono">the serious folder</p>
-      <h3 class="about-hi">Work, school, and things I've built.</h3>
-
-      <section class="work-now">
+    <div class="win-body about work folderish">
+      <div class="folder-home">
+        <h3 class="about-hi">Work, school, and things I've <em>built.</em></h3>
+        <div class="finder-bar mono"><span class="rainbow" aria-hidden="true"></span><span>5 items</span><span class="fb-mid">the serious folder</span><span>open one</span></div>
+        <div class="files">
+          <button class="file" data-doc-open="now"><span class="fi fi-pdf"><b>PDF</b></span><span class="file-name pixel">Current Role.pdf</span></button>
+          <button class="file" data-doc-open="xp"><span class="fi fi-folder" style="--c:#5c80bd"></span><span class="file-name pixel">Experience</span></button>
+          <button class="file" data-doc-open="edu"><span class="fi fi-folder" style="--c:#c25e50"></span><span class="file-name pixel">Education</span></button>
+          <button class="file" data-doc-open="proj"><span class="fi fi-folder" style="--c:#d5a64a"></span><span class="file-name pixel">Projects</span></button>
+          <a class="file is-alias" href="https://www.linkedin.com/in/anshumansarda" target="_blank" rel="noopener"><span class="fi fi-link"><span data-glyph="linkedin"></span><i class="alias-mark" aria-hidden="true">↗</i></span><span class="file-name pixel">LinkedIn</span></a>
+        </div>
+      </div>
+      <article class="doc" data-doc="now" data-title="Current Role.pdf" hidden>
+        <header class="doc-head"><span class="fi fi-pdf"><b>PDF</b></span><div><b class="pixel">Current Role.pdf</b><span class="mono">pdf · 1 page</span></div></header>
+        <div class="doc-body">
+          <div class="paper">
+          <p class="paper-kicker mono">anshuman sarda · current role</p>
+          <section class="work-now">
         <span class="work-now-tag pixel">now</span>
         <div>
           <h4 class="work-role">Forward Deployed Engineer</h4>
           <p><a class="ink-link" href="https://databook.com/" target="_blank" rel="noopener">Databook&nbsp;↗</a>. Building with customers so the product fits how they actually work.</p>
         </div>
       </section>
-
-      <section class="about-list">
-        <h4 class="mono">education</h4>
-        <div class="edu">
-          <article class="edu-card" style="--ec:#c8102e">
-            <span class="edu-crest pixel">D</span>
-            <div>
-              <h5>Denison University</h5>
-              <p class="edu-where mono">granville, ohio · graduated 2025</p>
-              <p>B.A. Computer Science &amp; B.A. Economics, a dual degree.</p>
-            </div>
-          </article>
-          <article class="edu-card" style="--ec:#1d3b8b">
-            <span class="edu-crest pixel">Q</span>
-            <div>
-              <h5>Queen Mary University of London</h5>
-              <p class="edu-where mono">london, uk · spring 2024</p>
-            </div>
-          </article>
-          <article class="edu-card" style="--ec:#f3b52e">
-            <span class="edu-crest pixel">B</span>
-            <div>
-              <h5>Birla High School</h5>
-              <p class="edu-where mono">kolkata, india</p>
-            </div>
-          </article>
+          </div>
         </div>
-      </section>
-
-      <section class="about-list">
-        <h4 class="mono">projects &amp; things</h4>
-        <div class="proj">
-          <article><span class="proj-ico" style="--pc:#2f9e5b">$</span><h5>Pelosi tracker</h5><p>Scraped congressional trades and copied them. Beat the S&amp;P 500 by 16% over four months.</p></article>
-          <article><span class="proj-ico" style="--pc:#3e7bf0">%</span><h5>Fed Challenge 2024</h5><p>Led a team presenting monetary policy analysis at the Federal Reserve in D.C.</p></article>
-          <article><span class="proj-ico" style="--pc:#ea4a3b">2</span><h5>Pitch competition</h5><p>Runner-up at the Red Frame Lab startup program with Denny Express.</p></article>
-          <article><span class="proj-ico" style="--pc:#f07a2e">&gt;_</span><h5>Hackathons</h5><p>Represented Denison at hackathons at Denison, OWU, YSU and UTU.</p></article>
-          <article><span class="proj-ico" style="--pc:#8d8a82">?</span><h5>Econ research</h5><p>Studied China's real estate debt with Dr. Fadhel Kaboub, Summer 2022.</p></article>
-          <article><span class="proj-ico" style="--pc:#c98a0f">A+</span><h5>Tutor</h5><p>Taught econ and CS courses to 24+ students at Denison's ARC Center.</p></article>
-        </div>
-      </section>
-
-      <section class="about-list xp-wrap">
-        <h4 class="mono">experience</h4>
+      </article>
+      <article class="doc" data-doc="xp" data-title="Experience" hidden>
+        <header class="doc-head"><span class="fi fi-folder" style="--c:#5c80bd"></span><div><b class="pixel">Experience</b><span class="mono">8 roles · newest first</span></div></header>
+        <div class="doc-body">
+          <section class="about-list xp-wrap">
         <ol class="xp-line" id="xp-line">
           <li class="xp-year"><span class="pixel">now</span></li>
           <li class="xp xp-now" style="--xc:#2f9e5b">
@@ -443,52 +414,131 @@
           </li>
         </ol>
       </section>
+        </div>
+      </article>
+      <article class="doc" data-doc="edu" data-title="Education" hidden>
+        <header class="doc-head"><span class="fi fi-folder" style="--c:#c25e50"></span><div><b class="pixel">Education</b><span class="mono">3 schools</span></div></header>
+        <div class="doc-body">
+          <section class="about-list">
+        <div class="edu">
+          <article class="edu-card" style="--ec:#c8102e">
+            <span class="edu-crest pixel">D</span>
+            <div>
+              <h5>Denison University</h5>
+              <p class="edu-where mono">granville, ohio · graduated 2025</p>
+              <p>B.A. Computer Science &amp; B.A. Economics, a dual degree.</p>
+            </div>
+          </article>
+          <article class="edu-card" style="--ec:#1d3b8b">
+            <span class="edu-crest pixel">Q</span>
+            <div>
+              <h5>Queen Mary University of London</h5>
+              <p class="edu-where mono">london, uk · spring 2024</p>
+            </div>
+          </article>
+          <article class="edu-card" style="--ec:#f3b52e">
+            <span class="edu-crest pixel">B</span>
+            <div>
+              <h5>Birla High School</h5>
+              <p class="edu-where mono">kolkata, india</p>
+            </div>
+          </article>
+        </div>
+      </section>
+        </div>
+      </article>
+      <article class="doc" data-doc="proj" data-title="Projects" hidden>
+        <header class="doc-head"><span class="fi fi-folder" style="--c:#d5a64a"></span><div><b class="pixel">Projects</b><span class="mono">6 things</span></div></header>
+        <div class="doc-body">
+          <section class="about-list">
+        <div class="proj">
+          <article><span class="proj-ico" style="--pc:#2f9e5b">$</span><h5>Pelosi tracker</h5><p>Scraped congressional trades and copied them. Beat the S&amp;P 500 by 16% over four months.</p></article>
+          <article><span class="proj-ico" style="--pc:#3e7bf0">%</span><h5>Fed Challenge 2024</h5><p>Led a team presenting monetary policy analysis at the Federal Reserve in D.C.</p></article>
+          <article><span class="proj-ico" style="--pc:#ea4a3b">2</span><h5>Pitch competition</h5><p>Runner-up at the Red Frame Lab startup program with Denny Express.</p></article>
+          <article><span class="proj-ico" style="--pc:#f07a2e">&gt;_</span><h5>Hackathons</h5><p>Represented Denison at hackathons at Denison, OWU, YSU and UTU.</p></article>
+          <article><span class="proj-ico" style="--pc:#8d8a82">?</span><h5>Econ research</h5><p>Studied China's real estate debt with Dr. Fadhel Kaboub, Summer 2022.</p></article>
+          <article><span class="proj-ico" style="--pc:#c98a0f">A+</span><h5>Tutor</h5><p>Taught econ and CS courses to 24+ students at Denison's ARC Center.</p></article>
+        </div>
+      </section>
+        </div>
+      </article>
+    </div>
+  </section>
 
-      <p class="about-out mono">more on <a href="https://www.linkedin.com/in/anshumansarda" target="_blank" rel="noopener">linkedin ↗</a></p>
+  <!-- ???? -->
+  <section class="win lq" id="win-extras" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-extras" hidden>
+    <header class="win-bar">
+      <button class="win-back" data-doc-back aria-label="Back to the folder" hidden><span class="px-arrow"></span></button>
+      <span class="win-icon" style="--c:#ff006e"></span>
+      <h2 class="pixel" id="t-extras">????</h2>
+      <button class="win-close" aria-label="Close" data-close><span class="px-x"></span></button>
+    </header>
+    <div class="win-body about folderish">
+      <div class="folder-home">
+        <h3 class="about-hi">Nothing <em>serious</em> in here.</h3>
+        <div class="finder-bar mono"><span class="rainbow" aria-hidden="true"></span><span>3 items</span><span class="fb-mid">probably fun</span><span>open one</span></div>
+        <div class="files">
+          <button class="file" data-goto="map"><span class="fi fi-app fi-globe"><span data-glyph="globe"></span></span><span class="file-name pixel">Map</span></button>
+          <button class="file" data-goto="games"><span class="fi fi-folder" style="--c:#c25e50"></span><span class="file-name pixel">Games</span></button>
+          <button class="file" data-doc-open="secret"><span class="fi fi-doc" style="--fc:#8e6a9e"></span><span class="file-name pixel">secret.txt</span></button>
+        </div>
+      </div>
+      <article class="doc" data-doc="secret" data-title="secret.txt" hidden>
+        <header class="doc-head"><span class="fi fi-doc" style="--fc:#8e6a9e"></span><div><b class="pixel">secret.txt</b><span class="mono">plain text · not much of a secret</span></div></header>
+        <div class="doc-body">
+          <p class="doc-text">There's no secret. But the clock in the top right does more than tell the time.</p>
+        </div>
+      </article>
     </div>
   </section>
 
   <!-- Games -->
-  <section class="win lq" id="win-games" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-games" hidden>
+  <section class="win lq" id="win-games" data-parent="extras" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-games" hidden>
     <header class="win-bar">
-      <button class="win-back" data-game-back aria-label="Back to games" hidden><span class="px-arrow"></span></button>
-      <span class="win-icon" style="--c:#ea4a3b"></span>
+      <button class="win-back" data-game-back aria-label="Back"><span class="px-arrow"></span></button>
+      <span class="win-icon" style="--c:#c25e50"></span>
       <h2 class="pixel" id="t-games">Games</h2>
       <button class="win-close" aria-label="Close" data-close><span class="px-x"></span></button>
     </header>
     <div class="win-body games">
       <div class="game-menu" id="game-menu">
-        <p class="games-note">Nothing serious in here. Pick one.</p>
+        <div class="finder-bar mono"><span class="rainbow" aria-hidden="true"></span><span>9 items</span><span class="fb-mid">0 KB of seriousness</span><span>pick one</span></div>
         <div class="game-cards">
-          <button class="game-card" data-game="coin">
+          <button class="game-card" data-game="coin" title="Call it. Build a streak.">
             <span class="gc-art gc-coin"><span class="mini-coin pixel">H</span></span>
             <span class="gc-name pixel">Heads or Tails</span>
-            <span class="gc-desc">Call it. Build a streak.</span>
           </button>
-          <button class="game-card" data-game="blackjack">
+          <button class="game-card" data-game="blackjack" title="Beat the dealer to 21.">
             <span class="gc-art gc-cards"><span class="mini-card">A<i>♠</i></span><span class="mini-card red">K<i>♥</i></span></span>
             <span class="gc-name pixel">Blackjack</span>
-            <span class="gc-desc">Beat the dealer to 21.</span>
           </button>
-          <button class="game-card" data-game="snake">
+          <button class="game-card" data-game="snake" title="Eat. Grow. Don't bite yourself.">
             <span class="gc-art gc-snake"><span class="mini-snake" data-glyph="snake"></span></span>
             <span class="gc-name pixel">Snake</span>
-            <span class="gc-desc">Eat. Grow. Don't bite yourself.</span>
           </button>
-          <button class="game-card" data-game="tictactoe">
+          <button class="game-card" data-game="tictactoe" title="Three marks each. The oldest one vanishes.">
             <span class="gc-art gc-ttt"><span class="mini-ttt"><i class="x f">X</i><i></i><i class="o">O</i><i></i><i class="x">X</i><i class="o">O</i><i class="o">O</i><i class="x">X</i><i></i></span></span>
             <span class="gc-name pixel">Tic Tac Toe+</span>
-            <span class="gc-desc">Three marks each. The oldest one vanishes.</span>
           </button>
-          <button class="game-card" data-game="roulette">
+          <button class="game-card" data-game="roulette" title="Thirteen pockets. Pick one.">
             <span class="gc-art gc-roulette"><span class="mini-wheel"></span></span>
             <span class="gc-name pixel">Roulette</span>
-            <span class="gc-desc">Thirteen pockets. Pick one.</span>
           </button>
-          <button class="game-card" data-game="slots">
+          <button class="game-card" data-game="slots" title="Line up three heads. Win… something.">
             <span class="gc-art gc-slots"><span class="mini-slots"><img src="assets/head.png" alt="" /><img src="assets/head.png" alt="" /><img src="assets/head.png" alt="" /></span></span>
             <span class="gc-name pixel">Slots</span>
-            <span class="gc-desc">Line up three heads. Win… something.</span>
+          </button>
+          <button class="game-card" data-game="memory" title="Flip two. Find the pairs.">
+            <span class="gc-art gc-memory"><span class="mini-mem"><i></i><i class="up"></i><i class="up b"></i><i></i></span></span>
+            <span class="gc-name pixel">Memory</span>
+          </button>
+          <button class="game-card" data-game="puzzle" title="The classic sliding tiles.">
+            <span class="gc-art gc-puzzle"><span class="mini-pz"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i class="h"></i></span></span>
+            <span class="gc-name pixel">Puzzle</span>
+          </button>
+          <button class="game-card" data-game="paint" title="Sixteen by sixteen. Six colours.">
+            <span class="gc-art gc-paint"><span class="mini-paint"></span></span>
+            <span class="gc-name pixel">Pixel Paint</span>
           </button>
         </div>
       </div>
@@ -497,18 +547,24 @@
   </section>
 
   <!-- Map -->
-  <section class="win lq" id="win-map" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-map" hidden>
+  <section class="win lq" id="win-map" data-parent="extras" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-map" hidden>
     <header class="win-bar">
-      <span class="win-icon" style="--c:#f07a2e"></span>
+      <button class="win-back" data-parent-back aria-label="Back to ????"><span class="px-arrow"></span></button>
+      <span class="win-icon" style="--c:#cd7e55"></span>
       <h2 class="pixel" id="t-map">Map</h2>
       <button class="win-close" aria-label="Close" data-close><span class="px-x"></span></button>
     </header>
     <div class="win-body map">
-      <p class="games-note map-note">Places I've been. Drag to spin, tap a pin.</p>
+      <p class="games-note map-note">Places I've been. Drag to spin, scroll or pinch to zoom, tap a pin.</p>
       <div class="globe-wrap" id="globe-wrap">
         <div class="globe-box" id="globe-box">
-          <canvas class="globe" id="globe" width="200" height="200" aria-label="Spinning pixel globe with the countries I've visited highlighted" role="img"></canvas>
+          <canvas class="globe" id="globe" width="320" height="320" aria-label="Spinning pixel globe with the countries I've visited highlighted" role="img"></canvas>
           <div class="globe-pins" id="globe-pins"></div>
+          <div class="globe-zoom" role="group" aria-label="Zoom">
+            <button class="gz-btn" id="globe-zin" aria-label="Zoom in">+</button>
+            <span class="gz-lvl mono" id="globe-zlvl">1×</span>
+            <button class="gz-btn" id="globe-zout" aria-label="Zoom out" disabled>−</button>
+          </div>
         </div>
         <div class="trip-card" id="trip-card" hidden></div>
       </div>
@@ -518,64 +574,6 @@
           <span><i class="lg-land"></i>not yet</span>
         </div>
         <span class="map-count pixel" id="map-count"></span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section class="win lq" id="win-contact" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-contact" hidden>
-    <header class="win-bar">
-      <span class="win-icon" style="--c:#f3b52e"></span>
-      <h2 class="pixel" id="t-contact">Contact</h2>
-      <button class="win-close" aria-label="Close" data-close><span class="px-x"></span></button>
-    </header>
-    <div class="win-body contact">
-      <div class="handle glass">
-        <img src="assets/head.png" alt="" width="28" height="28" />
-        <span class="mono">@anshumansarda</span>
-      </div>
-      <ul class="socials" id="socials">
-        <li><a class="soc lq" data-lq="soc" style="--brand:#0a66c2" href="https://www.linkedin.com/in/anshumansarda" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="soc-ico" data-glyph="linkedin"></span><span class="soc-label mono">LinkedIn</span></a></li>
-        <li><a class="soc lq" data-lq="soc" style="--brand:#e1306c" href="https://www.instagram.com/unshusarda" target="_blank" rel="noopener" aria-label="Instagram"><span class="soc-ico" data-glyph="instagram"></span><span class="soc-label mono">Instagram</span></a></li>
-        <li><a class="soc lq" data-lq="soc" style="--brand:#1f2328" href="https://github.com/anshumansarda" target="_blank" rel="noopener" aria-label="GitHub"><span class="soc-ico" data-glyph="github"></span><span class="soc-label mono">GitHub</span></a></li>
-        <li><a class="soc lq" data-lq="soc" style="--brand:#fa2d48" href="https://music.apple.com/profile/lilsarda" target="_blank" rel="noopener" aria-label="Apple Music"><span class="soc-ico" data-glyph="music"></span><span class="soc-label mono">Apple Music</span></a></li>
-        <li><a class="soc lq" data-lq="soc" style="--brand:#6b6964" href="mailto:anshumansarda17@gmail.com" aria-label="Email anshumansarda17@gmail.com"><span class="soc-ico" data-glyph="mail"></span><span class="soc-label mono">Email</span></a></li>
-        <!-- Not live yet: replace href="#" and remove aria-disabled / is-soon when ready -->
-        <li><a class="soc lq is-soon" data-lq="soc" style="--brand:#ff0033" href="#" aria-disabled="true" aria-label="YouTube (coming soon)"><span class="soc-ico" data-glyph="youtube"></span><span class="soc-label mono">soon</span></a></li>
-      </ul>
-      <a class="email-line mono" href="mailto:anshumansarda17@gmail.com">anshumansarda17@gmail.com</a>
-      <p class="contact-note">LinkedIn or email is the easiest way to reach me. I reply, eventually.</p>
-    </div>
-  </section>
-
-  <!-- Settings -->
-  <section class="win lq" id="win-settings" data-lq="win" role="dialog" aria-modal="true" aria-labelledby="t-settings" hidden>
-    <header class="win-bar">
-      <span class="win-icon" style="--c:#8d8a82"></span>
-      <h2 class="pixel" id="t-settings">Settings</h2>
-      <button class="win-close" aria-label="Close" data-close><span class="px-x"></span></button>
-    </header>
-    <div class="win-body settings" id="settings">
-      <div class="about-this glass-card">
-        <img src="assets/head.png" alt="" class="sprite" width="56" height="56" />
-        <div>
-          <h3 class="pixel">aOS 22</h3>
-        </div>
-      </div>
-      <p class="set-note">None of these settings are useful. All of them work.</p>
-      <div class="set-group" id="set-group"></div>
-      <div class="set-group set-actions">
-        <div class="set-row">
-          <span class="set-ico" style="--ic:#3e7bf0" data-glyph="bolt"></span>
-          <div class="set-text"><b>Software update</b><span id="upd-msg">Check whether there's a newer version of me.</span></div>
-          <button class="px-btn set-btn" id="upd-btn">Check</button>
-        </div>
-        <div class="set-row">
-          <span class="set-ico" style="--ic:#ea4a3b" data-glyph="gear"></span>
-          <div class="set-text"><b>Factory reset</b><span id="reset-msg">Put every setting back the way it was.</span></div>
-          <button class="px-btn set-btn" id="reset-btn">Reset</button>
-        </div>
-        <div class="reset-bar" id="reset-bar" hidden><span></span></div>
       </div>
     </div>
   </section>

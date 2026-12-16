@@ -1,6 +1,6 @@
 # anshumansarda.github.io
 
-Personal site. A pixel version of me, six liquid-glass folders, a few games, a pixel globe and a settings panel that does nothing useful.
+Personal site. A pixel version of me and three liquid-glass folders (About, Work and ????) full of files, games and a pixel globe. The name pill in the top left opens contact details and a settings panel that does nothing useful.
 Plain HTML/CSS/JS. No build step, no dependencies.
 
 ```
@@ -13,8 +13,8 @@ js/clock.js         the gear clock in the top bar
 js/about.js         polaroid flip, stat bars, fact dice
 js/globe.js         pixel globe for the Map folder
 js/trips.js         places I've been (edit this to add pins)
-js/settings.js      the Settings folder (theme, avatar, speed, gravity…)
-js/games/           coin, blackjack, snake, tic tac toe, roulette, slots
+js/settings.js      settings in the name-pill sheet (theme, avatar, speed, gravity…)
+js/games/           coin, blackjack, snake, tic tac toe, roulette, slots, memory, puzzle, paint
 assets/             sprite.png, head.png, me.jpg, data/countries-110m.json
 ```
 
@@ -48,5 +48,5 @@ Pages publishes from `master` at the repo root. It's live at https://anshumansar
 - **About / Work text** is in `index.html` under `<!-- About -->` and `<!-- Work -->`.
 - **Map pins:** add entries to `js/trips.js`. `id` is the ISO numeric country code (it highlights the country), `lat`/`lon` place the pin, `photo` points at an image in `assets/trips/`.
 - **Socials:** YouTube is a placeholder. To turn it on, set its `href`, remove `is-soon` and `aria-disabled`, and change the label from `soon`.
-- **Deep links:** `/#about`, `/#work`, `/#games`, `/#games/snake`, `/#map`, `/#contact`, `/#settings`.
-- **Keyboard:** `1`–`6` open the folders and `Esc` closes. Coin: `H`/`T`. Blackjack: `H`it, `S`tand, `D`ouble. Snake: arrows/WASD, space to pause.
+- **Deep links:** `/#about`, files like `/#about/now` and `/#work/xp`, `/#extras`, `/#games`, `/#games/snake`, `/#map`, `/#contact` and `/#settings` (both open the name-pill sheet).
+- **Keyboard:** `1`–`3` open the folders and `Esc` steps back (file → folder → closed). Coin: `H`/`T`. Blackjack: `H`it, `S`tand, `D`ouble. Snake: arrows/WASD, space to pause.

@@ -112,11 +112,30 @@ function productivityText(v) {
   return "Maximum output. It does nothing.";
 }
 
-let group = null;
+let group = null, appear = null;
+function renderAppear() {
+  if (!appear) return;
+  const r = ROWS[0], v = prefs.theme;
+  const ICON = { day: "☀", night: "☾", auto: "◐" };
+  const i = Math.max(0, r.opts.findIndex(([k]) => k === v));
+  appear.style.setProperty("--i", i);
+  if (appear.querySelector(".ap-thumb")) {
+    // already built: move the thumb so it slides
+    appear.querySelectorAll(".ap-seg").forEach((el) => {
+      const on = el.dataset.v === v;
+      el.classList.toggle("is-on", on);
+      el.setAttribute("aria-checked", String(on));
+    });
+    return;
+  }
+  appear.innerHTML = `<span class="ap-thumb" aria-hidden="true"></span>` + r.opts.map(([k, l]) =>
+    `<button role="radio" aria-checked="${k === v}" class="ap-seg${k === v ? " is-on" : ""}" data-k="theme" data-v="${k}"><span class="ap-ico" aria-hidden="true">${ICON[k] || ""}</span>${l}</button>`).join("");
+}
 function render() {
   if (!group) return;
+  renderAppear();
   const fineOnly = !matchMedia("(hover: hover) and (pointer: fine)").matches;
-  group.innerHTML = ROWS.filter((r) => !(r.fine && fineOnly)).map((r) => {
+  group.innerHTML = ROWS.filter((r) => !(r.fine && fineOnly) && !(appear && r.key === "theme")).map((r) => {
     const v = prefs[r.key];
     let ctrl = "", desc = "";
     if (r.type === "seg") {
@@ -149,19 +168,23 @@ export function initSettings() {
   apply();
   setInterval(() => { if (prefs.theme === "auto") apply(); }, 60000);
   group = document.getElementById("set-group");
+  appear = document.getElementById("set-appear");
   if (!group) return;
   render();
   paintGlyphs(document.getElementById("settings"));
 
-  group.addEventListener("click", (e) => {
+  const onPick = (e) => {
+    const box = e.currentTarget;
     const b = e.target.closest("[data-k]");
     if (!b || b.tagName === "INPUT") return;
     const k = b.dataset.k;
     if (b.hasAttribute("data-toggle")) set(k, !prefs[k]);
     else if (b.dataset.v !== prefs[k]) set(k, b.dataset.v);
-    const again = group.querySelector(`[data-k="${k}"]${b.dataset.v ? `[data-v="${b.dataset.v}"]` : ""}`);
+    const again = box.querySelector(`[data-k="${k}"]${b.dataset.v ? `[data-v="${b.dataset.v}"]` : ""}`);
     if (again) again.focus({ preventScroll: true });
-  });
+  };
+  group.addEventListener("click", onPick);
+  if (appear) appear.addEventListener("click", onPick);
   group.addEventListener("input", (e) => {
     const r = e.target.closest(".px-range");
     if (!r) return;

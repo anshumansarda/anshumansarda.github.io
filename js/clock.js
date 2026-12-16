@@ -137,6 +137,10 @@ export function initClock() {
   const dateEl = $("#clock-date");
   buildGears();
   buildTicks();
+  // a soft glow invites the first click; it retires once the clock has been seen
+  let seen = false;
+  try { seen = localStorage.getItem("as:clockSeen") === "1"; } catch (e) {}
+  if (!seen) btn.classList.add("is-hint");
 
   let open = false, pinned = false, raf = 0, hideTimer = 0;
   let introStart = 0, lastT = 0;
@@ -207,6 +211,8 @@ export function initClock() {
     open = true;
     pop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
+    btn.classList.remove("is-hint");
+    try { localStorage.setItem("as:clockSeen", "1"); } catch (e) {}
     dateEl.textContent = new Date().toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }).toLowerCase();
     pop.animate(
       [{ opacity: 0, transform: "translateY(-6px) scale(.92)" }, { opacity: 1, transform: "none" }],
