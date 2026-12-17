@@ -4079,3 +4079,12 @@ html[data-theme="night"] .mini-card { color: #161614; }
 html[data-theme="night"] .cr-stack li.is-me span { color: #fff; opacity: .92; }
 html[data-theme="night"] .ps-count, html[data-theme="night"] .ps-roll, html[data-theme="night"] .ps-k { color: #5f5c55; }
 html[data-theme="night"] .cr-stack li.is-me span, html[data-theme="night"] .cr-stack li.is-me b { color: #fff !important; }
+
+/* Games folder: plain app icons like every other folder, and no scroll */
+html[data-theme="night"] .game-cards .game-card,
+html[data-theme="night"] .game-cards .game-card:hover,
+html[data-theme="night"] .game-cards .game-card:focus-visible { background: none; box-shadow: none; }
+.game-cards { gap: 22px 10px; padding: 8px 0 6px; }
+@media (max-width: 640px) { .game-cards { gap: 16px 6px; padding: 6px 0 4px; } }
+/* Blackjack icon: the king stays red in night mode too */
+html[data-theme="night"] .mini-card.red { color: #d02f22; }
