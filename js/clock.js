@@ -1,3 +1,4 @@
+import { openMovement } from "./movement.js";
 // Analog gear clock that pops out of the top-bar clock.
 // Desktop: hover to peek, click to pin. Touch: tap to open, X (or tap outside) to close.
 
@@ -245,6 +246,12 @@ export function initClock() {
     else if (canHover && !pinned) pinned = true; // hovering already showed it; click pins it
     else hide();
   });
+  // easter egg: tap the face to look inside the movement
+  const face = pop.querySelector(".gearclock");
+  face.addEventListener("click", (e) => { e.stopPropagation(); const r = face; hide(); openMovement(r); });
+  face.setAttribute("role", "button"); face.setAttribute("tabindex", "0"); face.setAttribute("aria-label", "Look inside the clock");
+  face.removeAttribute("aria-hidden");
+  face.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hide(); openMovement(face); } });
   $("#clockpop-x").addEventListener("click", (e) => { e.stopPropagation(); hide(); btn.focus({ preventScroll: true }); });
   document.addEventListener("pointerdown", (e) => { if (open && !wrap.contains(e.target)) hide(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && open) hide(); });

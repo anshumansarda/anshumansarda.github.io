@@ -2,13 +2,20 @@
 // Each one is a biased random walk; tap a row to chart it. Headlines move prices.
 
 const STOCKS = [
-  { sym: "CHAI", name: "Cups of chai", px: 42.1, drift: 0.0004, vol: 0.012 },
+  { sym: "CHAI", name: "Cups of chai", px: 4.2, drift: 0, vol: 0.02, lo: 3, hi: 5 },
   { sym: "SHIP", name: "Things shipped", px: 118.6, drift: 0.0009, vol: 0.008 },
   { sym: "SLEEP", name: "Hours of sleep", px: 6.4, drift: -0.0007, vol: 0.01 },
   { sym: "TABS", name: "Open browser tabs", px: 87.0, drift: 0.0012, vol: 0.015 },
   { sym: "BPM", name: "Tempo of the day", px: 124.0, drift: 0.0, vol: 0.006 },
   { sym: "MEET", name: "Meetings attended", px: 23.5, drift: -0.0002, vol: 0.02 },
 ];
+// keep banded stocks (chai) inside a believable range, drifting back toward the middle
+const band = (s, v) => {
+  if (s.lo == null) return v;
+  const mid = (s.lo + s.hi) / 2;
+  v += (mid - v) * 0.04;
+  return Math.min(s.hi, Math.max(s.lo, v));
+};
 const NEWS = [
   ["SLEEP", -0.08, "$SLEEP hits a new low after a late DJ set"],
   ["SHIP", 0.06, "$SHIP rallies as another agent goes to production"],
@@ -27,7 +34,7 @@ export function initTicker() {
   // seed each chart with a believable random walk that ends at today's price
   STOCKS.forEach((s) => {
     const h = [s.px];
-    for (let i = 1; i < N; i++) h.unshift(h[0] / (1 + s.drift + (Math.random() - 0.5) * 2 * s.vol));
+    for (let i = 1; i < N; i++) h.unshift(band(s, h[0] / (1 + s.drift + (Math.random() - 0.5) * 2 * s.vol)));
     s.hist = h; s.open = h[0];
   });
   let sel = 0, timer = 0, newsI = 0;
@@ -107,7 +114,7 @@ export function initTicker() {
     STOCKS.forEach((s) => {
       const last = s.hist[N - 1];
       const shock = (Math.random() - 0.5) * 2 * s.vol;
-      s.hist.push(Math.max(0.5, last * (1 + s.drift + shock)));
+      s.hist.push(band(s, Math.max(0.5, last * (1 + s.drift + shock))));
       s.hist.shift();
     });
     paintRows(); big();
@@ -115,7 +122,7 @@ export function initTicker() {
   function headline() {
     const [sym, move, text] = NEWS[newsI++ % NEWS.length];
     const s = STOCKS.find((x) => x.sym === sym);
-    s.hist[N - 1] *= 1 + move;
+    s.hist[N - 1] = band(s, s.hist[N - 1] * (1 + move));
     headEl.classList.remove("is-in"); void headEl.offsetWidth;
     headEl.textContent = text; headEl.classList.add("is-in");
   }

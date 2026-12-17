@@ -1,12 +1,13 @@
 // The Settings folder: pointless, site-wide, and saved in localStorage.
 import { store } from "./games/store.js";
-import { AVATARS, pixelArt, paintGlyphs } from "./pixel.js";
+import { AVATARS, pixelArt, paintGlyphs, tailArt } from "./pixel.js";
 
 const DEFAULTS = { theme: "day", avatar: "me", speed: "normal", gravity: true, cursor: true, sound: false, productivity: 50 };
 const SPEEDS = { chill: 0.5, normal: 1, fast: 2, chaos: 4 };
 const root = document.documentElement;
 const listeners = new Set();
 let prefs = { ...DEFAULTS, ...store.get("settings", {}) };
+if (prefs.avatar !== "me" && !AVATARS[prefs.avatar]) prefs.avatar = "me"; // retired avatars fall back to me
 
 export const speed = () => SPEEDS[prefs.speed] || 1;
 export const getPrefs = () => prefs;
@@ -47,7 +48,7 @@ function apply() {
   const alt = document.getElementById("avatar-alt");
   if (alt) {
     const a = AVATARS[prefs.avatar];
-    alt.innerHTML = a ? pixelArt(a.rows, a.pal) : "";
+    alt.innerHTML = a ? (a.img ? `<img src="${a.img}" alt="" class="sprite" />` : a.tail ? tailArt(a) : pixelArt(a.rows, a.pal)) : "";
     alt.dataset.kind = prefs.avatar;
   }
   listeners.forEach((fn) => fn(prefs));
@@ -90,8 +91,8 @@ const ROWS = [
     opts: [["day", "Day"], ["night", "Night"], ["auto", "Auto"]],
     desc: { day: "Bright and tidy.", night: "Lights off. Everyone else is asleep.", auto: "Day, until 10pm your time." } },
   { key: "avatar", icon: "person", ic: "#2f9e5b", title: "Avatar", type: "avatar",
-    opts: [["me", "Me"], ["cat", "Cat"], ["robot", "Robot"], ["ghost", "Ghost"]],
-    desc: { me: "The original.", cat: "Walks around like it owns the place.", robot: "Beep. Boop. Same vibes.", ghost: "Spooky, but friendly." } },
+    opts: [["me", "Me"], ["cat", "Cat"], ["mario", "Mario"], ["ghost", "Ghost"]],
+    desc: { me: "The original.", cat: "Walks around like it owns the place.", mario: "Let's-a go.", ghost: "Spooky, but friendly." } },
   { key: "speed", icon: "bolt", ic: "#f3b52e", title: "Animation speed", type: "seg",
     opts: [["chill", "Chill"], ["normal", "Normal"], ["fast", "Fast"], ["chaos", "Chaos"]],
     desc: { chill: "Everything takes its time.", normal: "As designed.", fast: "Slightly over-caffeinated.", chaos: "You asked for this." } },
@@ -145,7 +146,7 @@ function render() {
     } else if (r.type === "avatar") {
       desc = r.desc[v];
       ctrl = `<div class="ava-pick" role="radiogroup" aria-label="Avatar">${r.opts.map(([k, l]) => {
-        const art = k === "me" ? `<img src="assets/head.png" alt="" class="sprite" />` : pixelArt(crop(AVATARS[k].rows), AVATARS[k].pal);
+        const art = k === "me" ? `<img src="assets/head.png" alt="" class="sprite" />` : AVATARS[k].img ? `<img src="${AVATARS[k].img}" alt="" class="sprite" />` : pixelArt(crop(withTail(AVATARS[k])), AVATARS[k].pal);
         return `<button role="radio" aria-checked="${k === v}" aria-label="${l}" class="ava${k === v ? " is-on" : ""}" data-k="avatar" data-v="${k}">${art}</button>`;
       }).join("")}</div>`;
     } else if (r.type === "toggle") {
@@ -173,6 +174,9 @@ function crop(rows) {
   if (!ys.length) return rows;
   return rows.slice(ys[0], ys[ys.length - 1] + 1).map((r) => r.padEnd(x1 + 1, ".").slice(x0, x1 + 1));
 }
+
+// tile preview: body + first tail frame merged
+const withTail = (a) => (a.tail ? a.rows.map((r, y) => [...r].map((c, x) => (c !== "." ? c : a.tail[0][y][x])).join("")) : a.rows);
 
 export function initSettings() {
   apply();

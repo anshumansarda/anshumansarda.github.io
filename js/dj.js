@@ -12,8 +12,8 @@ const DEG_PER_SEC = 200;            // 33⅓ rpm
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const DECKS = [
-  { id: "a", title: "Kolkata Kicks", sub: "drums + bass", color: "#3a86ff" },
-  { id: "b", title: "Ohio Night Drive", sub: "chords + arp", color: "#ff006e" },
+  { id: "a", title: "Beat1", sub: "drums + bass", color: "#3a86ff" },
+  { id: "b", title: "Beat2", sub: "chords + arp", color: "#ff006e" },
 ];
 
 /* ---------------- the record player, as an AudioWorklet ---------------- */

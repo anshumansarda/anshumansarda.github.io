@@ -9,6 +9,7 @@ import { initCodeYard } from "./codeyard.js";
 import { initTicker } from "./ticker.js";
 import { initAgent } from "./agent.js";
 import { initPsst } from "./psst.js";
+import { initSecret } from "./secret.js";
 import { initSettings, onSettings, speed } from "./settings.js";
 import { initAbout } from "./about.js";
 
@@ -30,6 +31,7 @@ initCodeYard();
 initTicker();
 initAgent();
 initPsst();
+initSecret();
 initAbout();
 
 /* ---------------- clock + year ---------------- */

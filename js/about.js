@@ -8,10 +8,18 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function initAbout() {
   // polaroid: tap to flip to the pixel version
   const pol = document.getElementById("polaroid");
-  if (pol) pol.addEventListener("click", () => {
-    const on = pol.getAttribute("aria-pressed") !== "true";
-    pol.setAttribute("aria-pressed", String(on));
-  });
+  // one flip per tap: ignore taps while a flip is still turning, and don't let a tap also count as a drag/dbl-click
+  if (pol) {
+    let turning = false;
+    pol.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (turning) return;
+      turning = true;
+      pol.setAttribute("aria-pressed", String(pol.getAttribute("aria-pressed") !== "true"));
+      setTimeout(() => { turning = false; }, reduced ? 0 : 650);
+    });
+    pol.addEventListener("dblclick", (e) => e.preventDefault());
+  }
 
   // stat bars fill each time the card scrolls into view
   const player = document.getElementById("player");
