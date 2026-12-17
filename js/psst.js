@@ -16,7 +16,7 @@ export const INBOX = {
 const ADJ = ["a quiet", "a curious", "an honest", "a sleepy", "a sneaky", "a friendly", "a mysterious", "a caffeinated", "a lost", "a polite"];
 const NOUN = ["pineapple", "penguin", "recruiter", "raccoon", "stranger", "DJ", "intern", "ghost", "pigeon", "fan"];
 const MAX = 500;
-const COOLDOWN = 30_000;
+const COOLDOWN = 6_000;   // just enough to stop accidental double-sends
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const alias = () => `${pick(ADJ)} ${pick(NOUN)}`;
 
@@ -61,7 +61,7 @@ export function initPsst() {
         <input id="ps-name" maxlength="40" autocomplete="off" aria-label="Your name, or any name" />
         <button type="button" class="ps-roll mono" id="ps-roll" title="Sign as someone else" aria-label="Roll a random name">↻</button>
       </div>
-      <input class="ps-hp" id="ps-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input class="ps-hp" id="ps-hp" name="ps_website_url" type="text" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore aria-hidden="true" />
       <div class="ps-foot">
         <span class="ps-note mono" id="ps-note">no names · no emails · no tracking</span>
         <button class="ps-send" id="ps-send" type="submit">Send</button>
@@ -124,14 +124,17 @@ export function initPsst() {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (busy) return;
     const msg = text.value.trim(), who = name.value.trim() || alias();
-    if (root.querySelector("#ps-hp").value) return;           // bots fill hidden fields
-    if (msg.length < 2) { note.textContent = "write a little something first"; text.focus(); return; }
-    const lastAt = +localStorage.getItem("psst-last") || 0;
-    if (Date.now() - lastAt < COOLDOWN) { note.textContent = "one sec, give it a moment between notes"; return; }
+    // a bot filled the hidden field: play along, but don't deliver anything
+    const isBot = root.querySelector("#ps-hp").value.length > 0;
+    if (msg.length < 2) { nudge("write a little something first"); text.focus(); return; }
+    const left = COOLDOWN - (Date.now() - (+localStorage.getItem("psst-last") || 0));
+    if (left > 0) { countdown(left); return; }
+    busy = true;
     send.disabled = true;
     try {
-      await Promise.all([deliver(who, msg), ship(who, msg)]);
+      await Promise.all([isBot ? null : deliver(who, msg), ship(who, msg)]);
       localStorage.setItem("psst-last", String(Date.now()));
       localStorage.setItem("psst-no", String(+serial));
       root.querySelector("#ps-time").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -141,8 +144,33 @@ export function initPsst() {
     } catch {
       note.textContent = "couldn't send that. try again in a bit?";
     } finally {
+      busy = false;
       send.disabled = false;
       setTimeout(resetShip, 400);
     }
   });
+
+  // feedback that can't be missed: the card shakes and the message shows in red
+  let busy = false, tick = 0;
+  form.addEventListener("animationend", (e) => { if (e.animationName === "ps-shake") form.classList.remove("is-shake"); });
+  function nudge(msg) {
+    note.textContent = msg;
+    note.classList.add("is-warn");
+    form.classList.remove("is-shake"); void form.offsetWidth; form.classList.add("is-shake");
+    clearTimeout(nudge.s); nudge.s = setTimeout(() => form.classList.remove("is-shake"), 450);
+    clearTimeout(nudge.t);
+    nudge.t = setTimeout(() => { note.classList.remove("is-warn"); note.textContent = "no names · no emails · no tracking"; }, 2600);
+  }
+  // too soon after the last note: the button counts down, then sends itself
+  function countdown(ms) {
+    clearInterval(tick);
+    send.disabled = true;
+    const label = send.textContent;
+    const step = () => {
+      const s = Math.ceil((COOLDOWN - (Date.now() - (+localStorage.getItem("psst-last") || 0))) / 1000);
+      if (s <= 0) { clearInterval(tick); send.textContent = label; send.disabled = false; form.requestSubmit(); return; }
+      send.textContent = `Sending in ${s}…`;
+    };
+    step(); tick = setInterval(step, 250);
+  }
 }

@@ -3648,3 +3648,10 @@ html[data-theme="night"] .mepop .me-x { background: rgba(120, 120, 128, 0.32); }
 .mepop .ava { width: 52px; }
 .mepop.glass .me-x, .mepop.glass .me-x:hover { box-shadow: none; border: 0; outline: 0; background: rgba(120, 120, 128, 0.16); }
 html[data-theme="night"] .mepop.glass .me-x { background: rgba(120, 120, 128, 0.32); }
+/* Psst: unmissable feedback */
+.ps-cheque .ps-note.is-warn { color: #c0392b; }
+html[data-theme="night"] .ps-cheque .ps-note.is-warn { color: #ff6b5e; }
+.ps-card.is-shake { animation: ps-shake .38s cubic-bezier(.36,.07,.19,.97); }
+@keyframes ps-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.ps-cheque .ps-send:disabled { opacity: .55; cursor: progress; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ps-card.is-shake { animation: none; } }
