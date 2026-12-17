@@ -1,52 +1,40 @@
+<div align="center">
+
+<img src="assets/head.png" width="72" alt="" />
+
 # anshumansarda.github.io
 
-Personal site. A pixel version of me and three liquid-glass folders (About, Work and ????) full of files, games and a pixel globe. The name pill in the top left opens contact details and a settings panel that does nothing useful.
-Plain HTML/CSS/JS. No build step, no dependencies.
+*A quiet little desktop that happens to be my website.*
 
-```
-index.html          all page content (edit text here)
-css/style.css       everything visual
-js/main.js          loader, folders, windows, routing
-js/liquid.js        refraction filter for the glass (Chromium only; others get frosted glass)
-js/pixel.js         pixel icons and the alternate avatars
-js/clock.js         the gear clock in the top bar
-js/about.js         polaroid flip, stat bars, fact dice
-js/globe.js         pixel globe for the Map folder
-js/trips.js         places I've been (edit this to add pins)
-js/settings.js      settings in the name-pill sheet (theme, avatar, speed, gravity…)
-js/games/           coin, blackjack, snake, tic tac toe, roulette, slots, memory, puzzle, paint
-assets/             sprite.png, head.png, me.jpg, data/countries-110m.json
-```
+**[Visit the site →](https://anshumansarda.github.io)**
 
-## Run locally
+</div>
 
-```bash
-python3 -m http.server 5178
-```
+---
 
-Then open http://localhost:5178. It has to be served over http because the JS uses modules, so double-clicking `index.html` won't work.
+### The idea
 
-## Deploy to GitHub Pages (replacing the old site)
+I wanted a corner of the internet that felt like *me*: calm on the surface, playful underneath, and full of small things worth finding.
 
-The site lives in the `anshumansarda/anshumansarda.github.io` repo. To swap in this version:
+So there's no scrolling wall of achievements. There's a pixel version of me wandering around, three folders, and a clock in the corner.
 
-```bash
-git clone https://github.com/anshumansarda/anshumansarda.github.io.git old-site
-cd old-site
-git rm -r --quiet .
-cp -R "../Anshuman Website/." .
-rm -rf .claude
-git add -A
-git commit -m "New site"
-git push origin master
-```
+### The folders
 
-Pages publishes from `master` at the repo root. It's live at https://anshumansarda.github.io a minute or two later.
+| | Folder | What's inside |
+|:-:|---|---|
+| 🙂 | **About me** | Who I am, a photo that turns into pixels, a die that rolls facts, and a DJ deck you can scratch on |
+| 💼 | **Work** | Where I've been and what I've built, laid out like files on a desk |
+| ❓ | **????** | The fun drawer: a globe of everywhere I've been, a 3×3 grid of tiny games, a stock market for my habits, and a way to send me an anonymous note |
 
-## Editing
+### Have a look around
 
-- **About / Work text** is in `index.html` under `<!-- About -->` and `<!-- Work -->`.
-- **Map pins:** add entries to `js/trips.js`. `id` is the ISO numeric country code (it highlights the country), `lat`/`lon` place the pin, `photo` points at an image in `assets/trips/`.
-- **Socials:** YouTube is a placeholder. To turn it on, set its `href`, remove `is-soon` and `aria-disabled`, and change the label from `soon`.
-- **Deep links:** `/#about`, files like `/#about/now` and `/#work/xp`, `/#extras`, `/#games`, `/#games/snake`, `/#map`, `/#contact` and `/#settings` (both open the name-pill sheet).
-- **Keyboard:** `1`–`3` open the folders and `Esc` steps back (file → folder → closed). Coin: `H`/`T`. Blackjack: `H`it, `S`tand, `D`ouble. Snake: arrows/WASD, space to pause.
+There's more here than the folders let on. Click things, poke at the corners, and see what you find.
+
+### How it was made
+
+**By hand, mostly.** Plain HTML, CSS and JavaScript, with no frameworks and no build step. Every icon, sprite and gear is drawn pixel by pixel.
+
+<div align="center">
+<br />
+<sub>A personal project I kept tinkering with because it was fun, and I haven't found a reason to stop.</sub>
+</div>

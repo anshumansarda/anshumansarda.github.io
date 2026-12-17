@@ -1,9 +1,9 @@
 // Blackjack — dealer stands on all 17s, blackjack pays 3:2, double on first two cards.
-import { store } from "./store.js";
+import { store, START_CHIPS, loadBank } from "./store.js";
 
 const SUITS = [["♠", false], ["♥", true], ["♦", true], ["♣", false]];
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-const START = 500;
+const START = START_CHIPS;
 
 function newShoe(decks = 4) {
   const cards = [];
@@ -79,7 +79,7 @@ export function mount(root) {
   const pEl = $('[data-hand="player"]');
 
   let shoe = newShoe();
-  let bank = store.get("bj-bank", START);
+  let bank = loadBank();
   let record = store.get("bj-record", { w: 0, l: 0 });
   let bet = 0;
   let player = [], dealer = [];
@@ -186,7 +186,7 @@ export function mount(root) {
     if (result < 0) record.l++;
     const last = bet;
     bet = 0;
-    if (bank <= 0) { bank = START; text += " Out of chips. Here's 500 more."; }
+    if (bank <= 0) { bank = START; text += " Out of chips. Here's 1000 more."; }
     save();
     setPhase("bet");
     msg.textContent = text + (bank >= last ? "  Same bet? Tap a chip." : "");

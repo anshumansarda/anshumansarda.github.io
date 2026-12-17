@@ -249,7 +249,7 @@ let activeGame = null; // { name, cleanup }
 const games = {
   coin: () => import("./games/coin.js"),
   memory: () => import("./games/memory.js"),
-  puzzle: () => import("./games/puzzle.js"),
+  debug: () => import("./games/debug.js"),
   paint: () => import("./games/paint.js"),
   blackjack: () => import("./games/blackjack.js"),
   snake: () => import("./games/snake.js"),
@@ -424,7 +424,7 @@ const menu = $("#game-menu");
 const stage = $("#game-stage");
 const backBtn = $("[data-game-back]");
 const gamesTitle = $("#t-games");
-const titles = { coin: "Heads or Tails", blackjack: "Blackjack", snake: "Snake", roulette: "Roulette", slots: "Slots", tictactoe: "Tic Tac Toe+", memory: "Memory", puzzle: "Puzzle", paint: "Pixel Paint" };
+const titles = { coin: "Heads or Tails", blackjack: "Blackjack", snake: "Snake", roulette: "Roulette", slots: "Slots", tictactoe: "Tic Tac Toe+", memory: "Memory", debug: "Debug", paint: "Pixel Paint" };
 
 $$(".game-card").forEach((c) => c.addEventListener("click", () => { location.hash = `games/${c.dataset.game}`; }));
 backBtn.addEventListener("click", () => { location.hash = parseHash().sub ? "games" : "extras"; });

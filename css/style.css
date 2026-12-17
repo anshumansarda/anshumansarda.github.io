@@ -3953,3 +3953,129 @@ html[data-avatar="cat"] .walker.hop .avatar-alt { animation: cat-jump .68s cubic
 html[data-avatar="cat"] .walker.hop .sprite-shadow { animation: cat-shadow .68s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes cat-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.6); opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .tail-f0 { animation: none; opacity: 1; } .tail-f1, .tail-f2 { animation: none; } }
+
+/* movement.3d: the tip line keeps a fixed footprint so tapping labels never reflows the footer */
+.mv-tip { flex: 1 1 260px; height: calc(1.45em * 2); min-height: calc(1.45em * 2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; align-self: center; }
+.mv-ctrl { min-height: 64px; }
+.mv-btn, .mv-seg button { white-space: nowrap; }
+.mv-lbl span { display: inline-block; min-width: 9ch; text-align: left; }
+.mv-now span { display: inline-block; min-width: 9.5ch; text-align: left; }
+@media (max-width: 640px) { .mv-tip { flex-basis: 100%; } }
+
+/* Debug card art: a slice of maze, the floppy, three bugs and a coffee */
+.gc-debug { background-color: #e7eefb; }
+.mini-dbg { position: relative; width: 74px; height: 52px; background: #f4f1e8; box-shadow: 0 0 0 4px #5c8fe0, inset 0 0 0 1px rgba(0,0,0,.05); }
+.mini-dbg i { position: absolute; display: block; }
+.mini-dbg .w { left: 22px; top: 14px; width: 30px; height: 6px; background: #5c8fe0; box-shadow: 0 18px 0 #5c8fe0; }
+.mini-dbg .fl { left: 6px; top: 22px; width: 10px; height: 10px; background: #2a3f7a; box-shadow: inset 0 -4px 0 #fffdf7, inset 0 0 0 1px #161614; }
+.mini-dbg .b1, .mini-dbg .b2, .mini-dbg .b3 { width: 9px; height: 9px; background: #ea4a3b; box-shadow: inset 0 0 0 1px #161614; clip-path: polygon(20% 0, 80% 0, 100% 30%, 100% 100%, 0 100%, 0 30%); }
+.mini-dbg .b1 { left: 32px; top: 3px; }
+.mini-dbg .b2 { left: 56px; top: 22px; background: #8e6a9e; }
+.mini-dbg .b3 { left: 30px; top: 40px; background: #2f9e5b; }
+.mini-dbg .cf { left: 60px; top: 41px; width: 7px; height: 6px; background: #fffdf7; box-shadow: inset 0 2px 0 #6b3f1d, 0 0 0 1px #161614; }
+.mini-dbg::after { content: ""; position: absolute; left: 20px; top: 26px; width: 2px; height: 2px; background: #2a2926; box-shadow: 6px 0 #2a2926, 12px 0 #2a2926, 18px 0 #2a2926, 24px 0 #2a2926; }
+.game-card:hover .mini-dbg .fl { transform: translateX(8px); transition: transform .3s steps(4); }
+.dbg-canvas { aspect-ratio: 17 / 15; }
+
+/* =========================================================
+   Heads or Tails v2: 1–4 coins, a sequence, live odds
+   ========================================================= */
+.cn { width: min(440px, 100%); display: grid; justify-items: center; gap: 14px; }
+.cn-seg, .cn-order { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(22,22,20,.06); }
+.cn-seg button, .cn-order button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font: inherit; font-family: var(--f-mono); font-size: 11px; color: var(--muted); cursor: pointer; transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
+.cn-seg button.is-on, .cn-order button.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(22,22,20,.15); }
+.cn-order.is-off { opacity: .35; pointer-events: none; }
+
+.cn-coins { display: flex; justify-content: center; gap: 14px; perspective: 800px; padding: 14px 0 0; min-height: 118px; align-items: flex-end; }
+.cn-slot { display: grid; justify-items: center; gap: 6px; }
+.cn-coin { position: relative; width: 84px; height: 84px; transform-style: preserve-3d; transition: filter .3s ease; }
+.cn-coins[data-n="3"] .cn-coin { width: 72px; height: 72px; }
+.cn-coins[data-n="4"] .cn-coin { width: 62px; height: 62px; }
+.cn-face { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  font-family: var(--f-pixel); font-size: 26px; color: #6e4a00; background: #f3b52e;
+  clip-path: polygon(30% 0, 70% 0, 70% 6%, 82% 6%, 82% 12%, 88% 12%, 88% 18%, 94% 18%, 94% 30%, 100% 30%, 100% 70%, 94% 70%, 94% 82%, 88% 82%, 88% 88%, 82% 88%, 82% 94%, 70% 94%, 70% 100%, 30% 100%, 30% 94%, 18% 94%, 18% 88%, 12% 88%, 12% 82%, 6% 82%, 6% 70%, 0 70%, 0 30%, 6% 30%, 6% 18%, 12% 18%, 12% 12%, 18% 12%, 18% 6%, 30% 6%);
+  box-shadow: inset -6px -6px 0 rgba(0,0,0,.13), inset 6px 6px 0 rgba(255,255,255,.35); }
+.cn-face.t { transform: rotateY(180deg); background: #e9a91c; }
+.cn-shadow { width: 70%; height: 6px; background: rgba(22,22,20,.12); }
+.cn-slot.is-hit .cn-shadow { background: #2f9e5b; }
+.cn-slot.is-miss .cn-shadow { background: #ea4a3b; opacity: .7; }
+
+.cn-pick { display: grid; justify-items: center; gap: 8px; }
+.cn-lbl { font-size: 9.5px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.cn-seq { display: flex; gap: 8px; }
+.cn-chip { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--ink); background: #fff; font-family: var(--f-pixel); font-size: 14px; color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 var(--ink); transition: transform .12s ease, box-shadow .12s ease, background .2s ease; }
+.cn-chip:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
+.cn-chip:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+.cn-chip.is-t { background: #161614; color: #f3b52e; }
+
+.cn-odds { width: 100%; display: grid; justify-items: center; gap: 8px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.6); border: 1px solid var(--line, rgba(22,22,20,.1)); }
+.cn-big { font-family: var(--f-serif); font-size: 18px; color: var(--muted); line-height: 1; }
+.cn-big b { font-weight: 400; font-size: 44px; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cn-meter { width: 100%; height: 6px; border-radius: 99px; background: rgba(22,22,20,.08); overflow: hidden; }
+.cn-meter i { display: block; height: 100%; background: linear-gradient(90deg, #f3b52e, #e9a91c); border-radius: 99px; transition: width .5s cubic-bezier(.2,.9,.2,1); }
+.cn-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 10.5px; color: var(--muted); }
+.cn-facts b, .cn-stats b { color: var(--ink); font-weight: 600; }
+.cn-flip { min-width: 140px; }
+.cn-msg { min-height: 22px; }
+.cn-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 10.5px; color: var(--muted); }
+@media (max-width: 640px) {
+  .cn-coins { gap: 10px; min-height: 100px; }
+  .cn-coin { width: 70px; height: 70px; }
+  .cn-coins[data-n="3"] .cn-coin { width: 62px; height: 62px; }
+  .cn-coins[data-n="4"] .cn-coin { width: 54px; height: 54px; }
+  .cn-big b { font-size: 38px; }
+}
+html[data-theme="night"] .cn-seg, html[data-theme="night"] .cn-order { background: rgba(255,255,255,.07); }
+html[data-theme="night"] .cn-seg button.is-on, html[data-theme="night"] .cn-order button.is-on { background: #2a2e3a; color: #ece8dc; }
+html[data-theme="night"] .cn-chip { background: #22252f; color: #ece8dc; border-color: #ece8dc; box-shadow: 0 2px 0 #ece8dc; }
+html[data-theme="night"] .cn-chip.is-t { background: #ece8dc; color: #8a5f00; }
+html[data-theme="night"] .cn-odds { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+html[data-theme="night"] .cn-meter { background: rgba(255,255,255,.08); }
+
+/* =========================================================
+   Night pass: 3D clock + Heads or Tails
+   ========================================================= */
+/* 3D clock labels: dark cards with light ink, so they don't glare over the dark scene */
+.mv-tag span { color: #161614; }
+html[data-theme="night"] .mv-tag i { background: #22252f; border-color: #ece8dc; }
+html[data-theme="night"] .mv-tag span { background: #22252f; color: #ece8dc; border-color: #ece8dc; box-shadow: 3px 3px 0 #000; }
+html[data-theme="night"] .mv-tag em { color: #a9a597; }
+html[data-theme="night"] .mv-tag:hover span, html[data-theme="night"] .mv-tag.is-on span { background: #ece8dc; color: #14161f; }
+html[data-theme="night"] .mv-tag:hover em, html[data-theme="night"] .mv-tag.is-on em { color: #4a4a46; }
+html[data-theme="night"] .mv-bar, html[data-theme="night"] .mv-bar * { color: #ece8dc; }
+html[data-theme="night"] .mv-x { background: #262a35; color: #ece8dc; border-color: #ece8dc; }
+html[data-theme="night"] .mv-time + *, html[data-theme="night"] .mv-sub, html[data-theme="night"] .mv-hud small { color: #a9a597; }
+html[data-theme="night"] .mv-tip { color: #b9b5a8; }
+html[data-theme="night"] .mv-range, html[data-theme="night"] .mv-range * { color: #d8d4c8; }
+html[data-theme="night"] .mv-range input { accent-color: #ece8dc; }
+html[data-theme="night"] .mv-lbl[aria-pressed="false"] { background: transparent; color: #ece8dc; border-color: #ece8dc; }
+html[data-theme="night"] .clockpop-egg { color: #a9a597; }
+
+/* Heads or Tails: everything that used --ink gets the light ink */
+html[data-theme="night"] .cn-big { color: #a9a597; }
+html[data-theme="night"] .cn-big b,
+html[data-theme="night"] .cn-facts b,
+html[data-theme="night"] .cn-stats b { color: #ece8dc; }
+html[data-theme="night"] .cn-facts, html[data-theme="night"] .cn-stats, html[data-theme="night"] .cn-lbl { color: #a9a597; }
+html[data-theme="night"] .cn-seg button, html[data-theme="night"] .cn-order button { color: #a9a597; }
+html[data-theme="night"] .cn-msg { color: #d8d4c8; }
+html[data-theme="night"] .cn-shadow { background: rgba(0,0,0,.45); }
+html[data-theme="night"] .cn-slot.is-hit .cn-shadow { background: #3fbf74; }
+html[data-theme="night"] .cn-slot.is-miss .cn-shadow { background: #ff6b5a; opacity: .85; }
+html[data-theme="night"] .cn-meter i { background: linear-gradient(90deg, #f6c453, #f3b52e); }
+html[data-theme="night"] .cn-face { box-shadow: inset -6px -6px 0 rgba(0,0,0,.22), inset 6px 6px 0 rgba(255,255,255,.28); }
+/* odds: one small factual line in the footer */
+.cn-odds { width: auto; display: block; padding: 0; margin: -6px 0 0; border: 0; border-radius: 0; background: none; font-size: 10.5px; color: var(--muted); text-align: center; }
+.cn-odds b { font-weight: 600; color: var(--ink); }
+html[data-theme="night"] .cn-odds { background: none; color: #a9a597; }
+html[data-theme="night"] .cn-odds b { color: #ece8dc; }
+/* night: white close X on the 3D clock (and the clock pop-up) */
+html[data-theme="night"] .mv-x .px-x, html[data-theme="night"] .clockpop-x .px-x { background: #fff; }
+html[data-theme="night"] .mv-x { border-color: #fff; }
+/* night fixes from the contrast pass */
+html[data-theme="night"] .sx-lead, html[data-theme="night"] .sx-steps p { color: #ece8dc; }
+html[data-theme="night"] .sx-lead em, html[data-theme="night"] .sx-steps p .mono { color: #c9a8db; }
+html[data-theme="night"] .mini-card { color: #161614; }
+html[data-theme="night"] .cr-stack li.is-me span { color: #fff; opacity: .92; }
+html[data-theme="night"] .ps-count, html[data-theme="night"] .ps-roll, html[data-theme="night"] .ps-k { color: #5f5c55; }
+html[data-theme="night"] .cr-stack li.is-me span, html[data-theme="night"] .cr-stack li.is-me b { color: #fff !important; }

@@ -1,13 +1,13 @@
 // Roulette, small edition: pockets 0–12.
 // Straight number pays 11:1. Red/black, odd/even, 1–6/7–12 pay 1:1 and lose on 0.
 // Shares the chip balance with Blackjack.
-import { store } from "./store.js";
+import { store, START_CHIPS, loadBank } from "./store.js";
 
 const ORDER = [0, 7, 2, 11, 4, 9, 6, 1, 10, 3, 12, 5, 8]; // wheel order, clockwise
 const RED = new Set([1, 3, 5, 7, 9, 12]);
 const colorOf = (n) => (n === 0 ? "green" : RED.has(n) ? "red" : "black");
 const FILL = { green: "#2f9e5b", red: "#d6402f", black: "#1d1d1b" };
-const START = 500;
+const START = START_CHIPS;
 const NS = "http://www.w3.org/2000/svg";
 
 function sector(cx, cy, r0, r1, a0, a1) {
@@ -91,7 +91,7 @@ export function mount(root) {
   const ball = q(".rl-ball");
   const hist = q(".rl-hist");
 
-  let bank = store.get("bj-bank", START);
+  let bank = loadBank();
   let chip = 10;
   let bets = {};
   let lastBets = null;
@@ -200,7 +200,7 @@ export function mount(root) {
     else if (net === 0 && wonAny) text = `${name}. Broke even.`;
     else if (wonAny) text = `${name}. ${back} back, down ${-net}.`;
     else text = `${name}. House wins.`;
-    if (bank <= 0) { bank = START; text += " Out of chips. Here's 500 more."; }
+    if (bank <= 0) { bank = START; text += " Out of chips. Here's 1000 more."; }
     msg.textContent = text;
     k("last").textContent = n;
     root.querySelectorAll(".rl-hit").forEach((c) => c.classList.remove("rl-hit"));
